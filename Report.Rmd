@@ -8,13 +8,15 @@ output: html_document
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
+<br>
+
 ## Motivation
+
+Originating from A
 
 In April 2023 in New York City, former Mayor Eric Adams appointed
 Kathleen Corradi as the first director of rodent mitigation, informally
-known as the ‘rat czar’. In this role of rat czar, Corradi’s role was
-coordinate across city government, community organizations, and private
-groups in attempting to reduce the rat population of New York City.
+known as the ‘rat czar’. Corradi’s role was to coordinate across city government, community organizations, and private groups in an attempt to reduce the rat population of New York City.
 
 <div align = "center">
   <iframe width="560" height="315"
@@ -26,6 +28,8 @@ groups in attempting to reduce the rat population of New York City.
   referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
   </iframe>
 </div>
+
+Two years later, in 
 
 ## Related Work
 
