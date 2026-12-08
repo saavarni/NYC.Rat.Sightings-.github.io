@@ -9,4 +9,4 @@ navbar:
       href: http://github.com/saavarni/p8105_final_project/
 output:
   html_document:
-    theme: cerulean
+    theme: flatly
