@@ -1,0 +1,40 @@
+---
+title: "Final Project Report"
+author: "Srisai Saavarni Chilukuri, Isabella Nguyen, Francis Alford, Jia Varkey, Janvi Garg"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Motivation
+
+In April 2023 in New York City, former Mayor Eric Adams appointed
+Kathleen Corradi as the first director of rodent mitigation, informally
+known as the ‘rat czar’. In this role of rat czar, Corradi’s role was
+coordinate across city government, community organizations, and private
+groups in attempting to reduce the rat population of New York City.
+
+<div align = "center">
+  <iframe width="560" height="315"
+  src="https://www.youtube.com/embed/VyWP1SWx0tM?si=F5pYFUCJLhdO1HXl"
+  data-external="1"
+  title="YouTube video player" 
+  frameborder="2" 
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+  referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+  </iframe>
+</div>
+
+## Related Work
+
+## Initial Questions
+
+## Data
+
+## Exploratory Analysis
+
+## Additional Analysis
+
+## Discussion
