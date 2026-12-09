@@ -4,7 +4,7 @@ navbar:
   title: "Home"
   left:
     - icon: fa-youtube fa-lg
-      href: Screencast.html
+      href: screencast.html
   right:
     - text: "Data"
       href: Data.html
