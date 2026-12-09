@@ -7,15 +7,15 @@ navbar:
       href: screencast.html
   right:
     - text: "Data"
-      href: data.html
+      href: Data.html
     - text: "Analysis"
-      href: analysis.html
+      href: Analysis.html
     - text: "Exploratory Data Analysis"
-      href: eda.html
+      href: EDA.html
     - text: "So What?"
-      href: sowhat.html
+      href: SoWhat-.html
     - text: "Report"
-      href: report.html
+      href: Report.html
     - icon: fa-github fa-lg
       href: http://github.com/saavarni/p8105_final_project/
 output:
