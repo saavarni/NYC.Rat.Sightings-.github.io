@@ -2,6 +2,9 @@ name: "NYC Rat Sightings"
 output_dir: "."
 navbar:
   title: "Home"
+  left:
+    - icon: fa-youtube fa-lg
+      href: screencast.html
   right:
     - text: "Data"
       href: data.html
@@ -18,3 +21,4 @@ navbar:
 output:
   html_document:
     theme: flatly
+    css: styles.css
