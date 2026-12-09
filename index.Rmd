@@ -6,10 +6,7 @@ output:
     toc_float: true
 ---
 
-# Screencast 
-
-# Link to Final Report
-[Report and Analysis](Report.html)
+# Project Overview
 
 # Meet the Team 
  
