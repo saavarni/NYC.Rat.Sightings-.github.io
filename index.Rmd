@@ -16,6 +16,11 @@ We've all seen our fair share of rats running around on the streets and in the s
 
 Click through the tabs to find out.
 
+<div style="text-align: center; margin: 20px 0 30px 0;">
+  <img src="images/images.jpeg" width="60%">
+</div>
+
+
 # Meet the Team
 
 - Francis Alford
