@@ -6,20 +6,26 @@ output: html_document
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+library(lubridate)
 ```
 
-<br>
+<hr>
 
-## Motivation
+## I. Motivation
 
-Originating from A
+<img src="images/rat-pizza.gif" alt="Pizza Rat gif" width="300" style="float: right; margin: 0 20px 10px 0;">
 
-In April 2023 in New York City, former Mayor Eric Adams appointed
-Kathleen Corradi as the first director of rodent mitigation, informally
-known as the ‘rat czar’. Corradi’s role was to coordinate across city government, community organizations, and private groups in an attempt to reduce the rat population of New York City.
+Originating in [southeast Asia](https://www.science.org/doi/10.1126/science.adp1166?referrer=https%3A%2F%2Fwww.google.com%2F) millions of years ago, the genus _Rattus_ are human commensals that have conquered our urban landscapes. The Norway rat (_Rattus norvegicus_) was introduced to New York city from Europe in the [18th century](https://www.popsci.com/new-york-city-rats/) on colonial ships. Now, hundreds of years later, they are ubiquitous with an estimated population of [3 million rats](https://www.theguardian.com/us-news/2026/feb/28/new-york-city-rat-population-decline) embedded within the urban fabric of New York, even establishing complex colonies that exhibit granular spatial distributions of [genetic variation](https://www.theguardian.com/us-news/2026/feb/28/new-york-city-rat-population-decline) across Manhattan neighborhoods.
+
+Urban rats are a [serious public health threat](https://www.nyc.gov/site/doh/health/health-topics/rats.page) in New York. Their behaviors of gnawing and burrowing may cause structural damage to buildings and their droppings contaminate food and spread disease. Public health researchers at [Columbia University](https://www.publichealth.columbia.edu/news/rats-new-york-diseases-they-carry) conducted the first study to examine the specific diseases rats in New York may carry. In this field study of 133 Norway rats from 5 different sites, emphasizing rats caught in residential units, researchers identified bacterial pathogens such as _Escherichia coli_ and _Salmonella enterica_, both well known causes of gastrointestinal illness, and other agents such as Seoul Hantavirus infected their cohort population. 
+
+In an effort to mitigate the rat population in New York, former Mayor Eric Adams appointed
+Kathleen Corradi in April 2023 as the city's first director of rodent mitigation, informally
+known as the ‘rat czar’. Corradi’s role was to coordinate across city government, community organizations, and private groups in an attempt to reduce the rat population of New York City. 
 
 <div align = "center">
-  <iframe width="560" height="315"
+  <iframe width="570" height="300"
   src="https://www.youtube.com/embed/VyWP1SWx0tM?si=F5pYFUCJLhdO1HXl"
   data-external="1"
   title="YouTube video player" 
@@ -29,13 +35,404 @@ known as the ‘rat czar’. Corradi’s role was to coordinate across city gove
   </iframe>
 </div>
 
-Two years later, in 
+<div style="clear: both;"></div>
 
-## Related Work
+As of 2026, Kathleen has [stepped down](https://ny1.com/nyc/all-boroughs/news/2025/09/24/new-york-city-s-first--rat-czar--steps-down) as rat czar, but attempts to mitigate rats in the city have not stopped. Rat's feed on loose trash, such as discarded food scraps and organic waste. In an effort to mitigate their food source, Mayor Zohran Mamdani announced the expansion of rat-proof [Empire](https://www.nyc.gov/mayors-office/news/2026/10/mayor-mamdani-installs-brooklyn-s-first-residential-empire-bins-) trash bins at residential units with more than 30 units, with a goal of completing waist containerization city-wide by 2031. 
 
-## Initial Questions
+As residents of New York, our team all have our fair share of rat encounters in the subway, on sidewalks at night, and in city parks. This project attempts to explore the distribution of the rat population across New York and its relationship to housing maintenance violations and 311 requests. Housing maintenance violations are enforced by the [Department of Housing Preservation & Development (HPD)](https://www.nyc.gov/site/hpd/services-and-information/code-enforcement.page) on residential buildings across the five boroughs. Residential properties must follow the [code](https://www.nyc.gov/assets/buildings/pdf/HousingMaintenanceCode.pdf) set by the HPD: a list of requirements that includes issues such as adequate hot water, mold, and pests such as rats. Interestingly, housing code violations are not given through routine inspection, but are triggered by NYC311 service requests. These 311 service requests can be submitted by residences of a given property to report issues with the building and request maintenance. Violations are also classed by [severity](https://www.nyc.gov/site/hpd/services-and-information/penalties-and-fees.page). 
 
-## Data
+| Class | Type                  | Example(s)                       |
+|:------|:----------------------|:---------------------------------|
+| A     | Non-Hazardous         | Missing apartment number signage |
+| B     | Hazardous             | Leak in ceiling                  |
+| C     | Immediately Hazardous | Rats, roaches, lead-based paint  |
+
+<hr>
+
+## II. Related Work
+
+Not only were we inspired by our personal experiences with rats in New York City, we were also inspired by past conducted research. In 2014, researchers at SUNY Downstate Health Sciences Department of Epidemiology and Biostatistics reported on [rat sightings in New York City and their association with public health disparities](https://pmc.ncbi.nlm.nih.gov/articles/PMC4157232/). Using city-wide records of rat sightings, a hierarchical Bayesian conditional autoregressive Poisson model was utilized to assess the association of rat sightings and neighborhood sociodemographics and urban spatial data. Not only were greater proximity to subway lines and recreational public spaces associated with increased concentration rat sightings, but also the presence of older and vacant households as well as low education within the neighborhood. Akin to this study's synthesis of rat sighting data and housing data, we aim to investigate rats using municipal open data on residences in NYC. Here, we focus on Housing maintenance code violations and the 311 service requests made to the New York city government.
+
+<hr>
+
+## III. Initial Questions
+
+When we first started this project, intended to answer the following questions: 
+
+1. How are rat sightings distributed across New York? 
+2. How is frequency of housing maintenance code violations associated with rat sightings? 
+3. Over time, how have the number of 311 service requests changed with the number of rat sightings?
+
+<hr>
+
+## IV. Data
+
+### Source
+
+We downloaded municipal data on rat sightings, housing maintenance code violations, and 311 service requests using [NYC Open Data](https://www.nyc.gov/opendata), a working archive of a variety of New York city government data produced by their agencies regularly. 
+
+### Helper Objects
+
+These data sets are very large and include dates and times for observations, so our data was downloaded using Web API and in one month increments.
+
+A new variable called `month_dates` was created, with month boundaries from January 1, 2025 to January 1, 2026 to iterate over. `Nyc_boroughs` is used to include only data entries with correctly listed borough. `zip_codes_to_keep` ensures that ZIP codes we find are in the New York City range.
+
+```{r}
+month_dates = seq(as.Date("2025-01-01"), as.Date("2026-01-01"), by = "month")
+nyc_boroughs = c("BRONX", "BROOKLYN", "MANHATTAN", "QUEENS", "STATEN ISLAND")
+zip_codes_to_keep = as.character(10000:11999)
+```
+
+
+We wrote this function to query API and retries failures. It sends a GET request, and also retries if it encounters errors. This function helped us to download the NYC Open Data files from a web API.
+
+```{r}
+get_nyc_data = function(url, query) {
+  reply = httr::RETRY("GET", url, query = query, httr::timeout(120), times = 3, quiet = TRUE)
+
+  httr::content(reply, as = "parsed", col_types = cols(.default = col_character()))
+}
+```
+
+
+### Export and Cleaning of the 311 service requests dataset
+
+The total number of 311 requests in the raw dataset was downloaded and sorted into borough-zip code combinations. SoQL, `WHERE` for filtering, and `GROUP BY` for grouping was utlized.
+
+```{r, eval=FALSE}
+nyc_311_url = "https://data.cityofnewyork.us/resource/erm2-nwe9.csv"
+total_parts = list()
+
+for (i in 1:12) {
+  start_date = month_dates[i]
+  end_date = month_dates[i + 1]
+
+  total_query = sprintf("
+    SELECT borough, incident_zip AS zip, count(*) AS n_311
+    WHERE created_date >= '%sT00:00:00'
+      AND created_date < '%sT00:00:00'
+    GROUP BY borough, incident_zip
+    LIMIT 50000
+  ", start_date, end_date)
+
+  total_part = get_nyc_data(
+    nyc_311_url,
+    query = list("$query" = total_query)
+  )
+
+  total_parts[[i]] = mutate(total_part, month = start_date)
+}
+
+total_311_raw = bind_rows(total_parts)
+```
+
+`mutate` and `filter` and `str_trim` were used to clean the 311 service request data by upper-casing boroughs, removing white space from zip and borough names, and converting the number of requests into an integer resulting in a new variable called `n_311` that gives the count of all 311 service requests for each specific borough, zip code, and month combination. 
+
+```{r, eval=FALSE}
+total_311_month =
+  total_311_raw |>
+  mutate(
+    borough = str_to_upper(str_trim(borough)),
+    zip = str_trim(zip),
+    n_311 = as.integer(n_311)
+  ) |>
+  filter(
+    borough %in% nyc_boroughs,     
+    zip %in% zip_codes_to_keep) |>
+  group_by(borough, zip, month) |>
+  summarize(n_311 = sum(n_311), .groups = "drop")
+```
+
+### Export and cleaning of rat sightings data
+
+The code below queries for 311 requests marked `Rodent` and `Rat Sighting`. We use `sprintf()` create a filter to filter for date, complaint type, and request description and then queries the larger dataset for the stated criteria.
+
+```{r, eval=FALSE}
+rat_parts = list()
+
+for (i in 1:12) {
+  start_date = month_dates[i]
+  end_date = month_dates[i + 1]
+
+  rat_filter = sprintf("
+    created_date >= '%sT00:00:00'
+    AND created_date < '%sT00:00:00'
+    AND complaint_type = 'Rodent'
+    AND descriptor = 'Rat Sighting'
+  ", start_date, end_date)
+
+  rat_part = get_nyc_data(
+    nyc_311_url,
+    query = list(
+      "$select" = "unique_key,created_date,borough,incident_zip",
+      "$where" = rat_filter,
+      "$limit" = 50000
+    )
+  )
+
+  rat_parts[[i]] = rat_part
+}
+
+rat_raw = bind_rows(rat_parts)
+stopifnot(!anyNA(rat_raw$unique_key), !anyDuplicated(rat_raw$unique_key))
+```
+
+For further cleaning, we had to define month from the first 7 characters of the provided created_data variable. Borough and zip code were cleaned as previously done. `n_rat` was created to count the 311 service requests classified as rat sightings. 
+
+```{r, eval=FALSE}
+rat_clean =
+  rat_raw |>
+  mutate(
+    month = as.Date(paste0(str_sub(created_date, 1, 7), "-01")),
+    borough = str_to_upper(str_trim(borough)),
+    zip = str_trim(incident_zip)
+  ) |>
+  filter(
+    borough %in% nyc_boroughs,     
+    zip %in% zip_codes_to_keep)
+
+rat_month = rat_clean |> count(borough, zip, month, name = "n_rat")
+
+head(rat_month)
+```
+ 
+
+### 311 sanitation complaints
+
+Similar to filtering for rat sightings, we filtered for sanitation complaints in 311 service requests. Here, sanitation complaints are defined as "Missed Collection", "Illegal Dumping", and "Dumpster Complaint". We used `sprintf()` again 
+
+```{r, eval=FALSE}
+sanitation_parts = list()
+
+for (i in 1:12) {
+  start_date = month_dates[i]
+  end_date = month_dates[i + 1]
+
+  sanitation_filter = sprintf(
+    "created_date >= '%sT00:00:00'
+     AND created_date < '%sT00:00:00'
+     AND complaint_type IN ('Missed Collection', 'Illegal Dumping', 'Dumpster Complaint')",
+    start_date,
+    end_date
+  )
+
+  sanitation_part = get_nyc_data(
+    nyc_311_url,
+    query = list(
+      "$select" = "unique_key,created_date,borough,incident_zip,complaint_type,descriptor",
+      "$where" = sanitation_filter,
+      "$limit" = 50000
+    )
+)
+
+  sanitation_parts[[i]] = sanitation_part
+}
+
+sanitation_raw = bind_rows(sanitation_parts)
+stopifnot(!anyNA(sanitation_raw$unique_key), !anyDuplicated(sanitation_raw$unique_key))
+```
+
+```{r, eval=FALSE}
+sanitation_clean =
+  sanitation_raw |>
+  mutate(
+    month = as.Date(paste0(str_sub(created_date, 1, 7), "-01")),
+    borough = str_to_upper(str_trim(borough)),
+    zip = str_trim(incident_zip),
+    category = recode(
+      complaint_type,
+      "Missed Collection" = "missed_collection",
+      "Illegal Dumping" = "illegal_dumping",
+      "Dumpster Complaint" = "dumpster_complaints"
+    )
+  ) |>
+  filter(
+    borough %in% nyc_boroughs,
+    zip %in% zip_codes_to_keep)
+
+sanitation_counts =
+  sanitation_clean |>
+  count(borough, zip, month, category, name = "n_requests")
+
+sanitation_month =
+  sanitation_counts |>
+  pivot_wider(names_from = category, values_from = n_requests, values_fill = 0)
+
+head(sanitation_month)
+```
+
+The resulting variables `illegal_dumping`, `missed_collection`, and `dumpster_complaints` track the number of 311 requests for their respective categories.
+
+## 4. Housing violations
+
+Since there are almost one million records, a lot of filtering happens in the api query. We use the SoSQL case() to assign definitions to the given codes. 
+```{r, eval=FALSE}
+housing_url = "https://data.cityofnewyork.us/resource/wvxf-dwi5.csv"
+
+# CASE assigns one label to each order code.
+order_category = "case(
+  ordernumber in ('1507','1508','1509'), 'bedbug_filing',
+  ordernumber in ('567','867'), 'rats',
+  ordernumber in ('566','568','569','570','866','868','869','870'), 'other_pests',
+  ordernumber = '780', 'owner_registration',
+  true, 'other'
+)"
+
+housing_parts = list()
+
+for (i in 1:12) {
+  start_date = month_dates[i]
+  end_date = month_dates[i + 1]
+
+  housing_query = sprintf("
+    SELECT boro, zip, class, %s AS order_group, count(*) AS n_violations
+    WHERE inspectiondate >= '%s' AND inspectiondate < '%s'
+    GROUP BY boro, zip, class, %s
+    LIMIT 50000
+  ", order_category, start_date, end_date, order_category)
+
+  housing_part = get_nyc_data(
+    housing_url,
+    query = list("$query" = housing_query)
+  )
+
+  housing_parts[[i]] = mutate(housing_part, month = start_date)
+}
+
+housing_raw = bind_rows(housing_parts)
+```
+
+
+```{r, eval=FALSE}
+housing_clean =
+  housing_raw |>
+  mutate(
+    borough = str_to_upper(str_trim(boro)),
+    zip = str_trim(zip),
+    n_violations = as.integer(n_violations),
+    keep_nonpest = class %in% c("A", "B", "C") & order_group == "other"
+  ) |>
+  filter(borough %in% nyc_boroughs, 
+         zip %in% zip_codes_to_keep)
+
+housing_month =
+  housing_clean |>
+  group_by(borough, zip, month) |>
+  summarize(
+    n_hpd = sum(n_violations),
+    n_hpd_nonpest = sum(n_violations[keep_nonpest]),
+    .groups = "drop"
+  )
+
+head(housing_month)
+```
+
+The resulting variable `n_hpd` gives the count of housing code violations recorded by NYC Housing Preservation and Development. We also created variable `n_hpd_nonpest` which excludes rat, pest, and bedbugs. We also excluded owner registration violations since we want the variable to measure physical housing problems that could be associated with rat activity.
+
+## 5. Rodent inspections
+
+```{r, eval=FALSE}
+inspection_url = "https://data.cityofnewyork.us/resource/p937-wjvj.csv"
+inspection_parts = list()
+
+for (i in 1:12) {
+  start_date = month_dates[i]
+  end_date = month_dates[i + 1]
+
+  inspection_filter = sprintf("
+    inspection_date >= '%sT00:00:00'
+    AND inspection_date < '%sT00:00:00'
+    AND inspection_type = 'Initial'
+  ", start_date, end_date)
+
+  inspection_part = get_nyc_data(
+    inspection_url,
+    query = list(
+      "$select" = "job_id,inspection_date,borough,zip_code,result",
+      "$where" = inspection_filter,
+      "$limit" = 50000
+    )
+  )
+  
+    # Stop if the download is empty or hits the API's row limit.
+    stopifnot(nrow(inspection_part) > 0, nrow(inspection_part) < 50000)
+
+
+  inspection_parts[[i]] = inspection_part
+}
+
+inspection_raw = bind_rows(inspection_parts)
+```
+
+
+```{r, eval=FALSE}
+rat_results = c(
+  "Failed for Rat Activity",
+  "Failed for Rat Activity and Other Reason"
+)
+
+scored_results = c(rat_results, "Passed", "Failed for Other Reason")
+
+inspection_clean =
+  inspection_raw |>
+  distinct() |>
+  filter(result %in% scored_results) |>
+  mutate(
+    month = as.Date(paste0(str_sub(inspection_date, 1, 7), "-01")),
+    borough = str_to_upper(str_trim(borough)),
+    zip = str_trim(zip_code),
+    rat_positive = result %in% rat_results
+  ) |>
+  filter(
+    borough %in% nyc_boroughs,  
+    zip %in% zip_codes_to_keep)
+
+inspection_month =
+  inspection_clean |>
+  group_by(borough, zip, month) |>
+  summarize(
+    n_initial = n(),
+    n_positive = sum(rat_positive),
+    .groups = "drop"
+  )
+
+head(inspection_month)
+```
+Here, we create the variables `n_initial` and `n_positive`. `n_initial` represents the count of initial rodent inspection visits that lead to a scored result, including passing and failing. This variable excludes follow-up visits. `n_positive` is the subset of `n_initial` that failed for rat activity, including burrows or droppings.
+
+## Combine tables
+
+```{r, eval=FALSE}
+keys = c("borough", "zip", "month")
+
+nyc_month =
+  total_311_month |>
+  full_join(rat_month, by = keys, relationship = "one-to-one") |>
+  full_join(sanitation_month, by = keys, relationship = "one-to-one") |>
+  full_join(housing_month, by = keys, relationship = "one-to-one") |>
+  full_join(inspection_month, by = keys, relationship = "one-to-one")
+
+nyc_month =
+  nyc_month |>
+  complete(nesting(borough, zip), month = month_dates[1:12]) |>
+  mutate(
+    across(-all_of(keys), ~ replace_na(.x, 0)),
+    rat_reports_per_10000_311 = if_else(n_311 > 0, 10000 * n_rat / n_311, NA_real_),
+    pct_inspections_positive = if_else(n_initial > 0, 100 * n_positive / n_initial, NA_real_)
+  ) |>
+  arrange(borough, zip, month)
+
+
+head(nyc_month)
+```
+
+The final table, stored as `nyc_rats_housing_sanitation_2025.csv` contains the previously mentioned variables, along with `rat_reports_per_10000_311` measuring the share of 311 requests devoted to right sightings scaled to per 10,000 requests, and `pct_inspections_positive`, measuring the percentage of initial vists where rat activity was seen.
+
+```{r, eval=FALSE}
+write_csv(nyc_month, "data/nyc_rats_housing_sanitation_2025.csv")
+```
+
+
 
 ## Exploratory Analysis
 
