@@ -16,10 +16,10 @@ We've all seen our fair share of rats running around on the streets and in the s
 
 Click through the tabs to find out.
 
-# Meet the Team 
+# Meet the Team
 
-Francis Alford
-Isabella Nguyen
-Srisai Saavarni Chilukuri
-Janvi Garg
-Jia Varkey
+- Francis Alford
+- Isabella Nguyen
+- Srisai Saavarni Chilukuri
+- Janvi Garg
+- Jia Varkey
