@@ -148,7 +148,7 @@ housing_plot_df |>
 It seems that there is a weak positive relationship between the number of non-pest housing violations and the number of rat reports, although adjusting for total number of 311 requests weakens the relationship.
 
 
-## probability of an inspection finding rat activity {#Inspection_Model}
+## Probability of an inspection finding rat activity {#Inspection_Model}
 
 ```{r}
 inspection_model =
@@ -162,7 +162,7 @@ inspection_model =
 summary(inspection_model)
 ```
 
-### Calculate odds ratios and 95% confidence intervals {#Odds_Ratios}
+### Odds ratios and 95% confidence intervals {#Odds_Ratios}
 
 ```{r}
 exp(cbind(
