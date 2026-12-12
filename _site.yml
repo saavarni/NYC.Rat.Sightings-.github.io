@@ -42,6 +42,8 @@ navbar:
           href: EDA.html#Housing_and_Rats
         - text: "Inspection Model"
           href: EDA.html#Inspection_Model
+        - text: "Odds Ratios"
+          href: EDA.html#Odds_Ratios
     - text: "So What?"
       href: SoWhat-.html
     - text: "Report"
