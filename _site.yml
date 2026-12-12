@@ -7,11 +7,31 @@ navbar:
       href: Screencast.html
   right:
     - text: "Data"
-      href: Data.html
+      menu:
+        - text: "Total 311 Requests"
+          href: Data.html#Total_311
+        - text: "311 Rat Sightings"
+          href: Data.html#Rat_Sightings
+        - text: "Sanitation Complaints"
+          href: Data.html#Sanitation
+        - text: "Housing Violations"
+          href: Data.html#Housing_Violations
+        - text: "Rodent Inspections"
+          href: Data.html#Rodent_Inspections
+        - text: "Combine Tables"
+          href: Data.html#Combine_Tables
     - text: "Analysis"
       href: Analysis.html
     - text: "Exploratory Data Analysis"
-      href: EDA.html
+      menu:
+        - text: "By Borough"
+          href: EDA.html#By_Borough
+        - text: "Rat Report Frequency"
+          href: EDA.html#Rat_Report_Frequency
+        - text: "Housing Violations and Rats"
+          href: EDA.html#Housing_and_Rats
+        - text: "Inspection Model"
+          href: EDA.html#Inspection_Model
     - text: "So What?"
       href: SoWhat-.html
     - text: "Report"
