@@ -322,21 +322,84 @@ div.tocify {
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
         <li>
-  <a href="screencast.html">
+  <a href="Screencast.html">
     <span class="fa fa-youtube fa-lg"></span>
      
   </a>
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
-        <li>
-  <a href="Data.html">Data</a>
+        <li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Data
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="Data.html#Total_311">Total 311 Requests</a>
+    </li>
+    <li>
+      <a href="Data.html#Rat_Sightings">311 Rat Sightings</a>
+    </li>
+    <li>
+      <a href="Data.html#Sanitation">Sanitation Complaints</a>
+    </li>
+    <li>
+      <a href="Data.html#Housing_Violations">Housing Violations</a>
+    </li>
+    <li>
+      <a href="Data.html#Rodent_Inspections">Rodent Inspections</a>
+    </li>
+    <li>
+      <a href="Data.html#Combine_Tables">Combine Tables</a>
+    </li>
+  </ul>
 </li>
-<li>
-  <a href="Analysis.html">Analysis</a>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Analysis
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="Analysis.html#Paired_T_Test">Paired T-Test</a>
+    </li>
+    <li>
+      <a href="Analysis.html#Hierarchical_Clustering">Hierarchical Clustering</a>
+    </li>
+    <li>
+      <a href="Analysis.html#Cluster_Profiles">Cluster Profiles</a>
+    </li>
+    <li>
+      <a href="Analysis.html#Cluster_Map">Where the Clusters Are</a>
+    </li>
+    <li>
+      <a href="Analysis.html#Cluster_Interpretation">Cluster Interpretation</a>
+    </li>
+  </ul>
 </li>
-<li>
-  <a href="EDA.html">Exploratory Data Analysis</a>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Exploratory Data Analysis
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="EDA.html#By_Borough">By Borough</a>
+    </li>
+    <li>
+      <a href="EDA.html#Rat_Report_Frequency">Rat Report Frequency</a>
+    </li>
+    <li>
+      <a href="EDA.html#Housing_and_Rats">Housing Violations and Rats</a>
+    </li>
+    <li>
+      <a href="EDA.html#Inspection_Model">Inspection Model</a>
+    </li>
+  </ul>
 </li>
 <li>
   <a href="SoWhat-.html">So What?</a>
@@ -364,8 +427,226 @@ div.tocify {
 </div>
 
 
-<div id="section" class="section level1">
-<h1></h1>
+<p>We want to see whether areas with more housing violations also had
+more rat sightings. One complication is that some areas have more 311
+requests than others.</p>
+<p>One row:</p>
+<pre class="r"><code>rats_df =
+  read_csv(
+    &quot;data/nyc_rats_housing_sanitation_2025.csv&quot;,
+    col_types = cols(zip = col_character(), month = col_date())
+  )
+
+rats_df |&gt;
+  filter(borough == &quot;BROOKLYN&quot;, zip == &quot;11221&quot;, month == as.Date(&quot;2025-07-01&quot;)) |&gt;
+  select(n_311, n_rat, n_hpd_nonpest, n_initial, n_positive) |&gt;
+  knitr::kable()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="right">n_311</th>
+<th align="right">n_rat</th>
+<th align="right">n_hpd_nonpest</th>
+<th align="right">n_initial</th>
+<th align="right">n_positive</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">3448</td>
+<td align="right">67</td>
+<td align="right">843</td>
+<td align="right">2335</td>
+<td align="right">293</td>
+</tr>
+</tbody>
+</table>
+<p>This row represents the area both in Brooklyn and in ZIP code 11221
+during the month of July, 2025. During this time, there were 67
+rat-sighting requests out of 3448 total 311 rerquests. There were 843
+housing violations. Health inspectors found signs of rats on 293 of
+2,335 initial visits.</p>
+<pre class="r"><code>rats_df |&gt;
+  group_by(month) |&gt;
+  summarize(
+    rows = n(),
+    areas = n_distinct(borough, zip),
+    areas_without_visits = sum(n_initial == 0)
+  ) |&gt;
+  knitr::kable()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">month</th>
+<th align="right">rows</th>
+<th align="right">areas</th>
+<th align="right">areas_without_visits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">2025-01-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">79</td>
+</tr>
+<tr class="even">
+<td align="left">2025-02-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">84</td>
+</tr>
+<tr class="odd">
+<td align="left">2025-03-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">67</td>
+</tr>
+<tr class="even">
+<td align="left">2025-04-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">75</td>
+</tr>
+<tr class="odd">
+<td align="left">2025-05-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">84</td>
+</tr>
+<tr class="even">
+<td align="left">2025-06-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">70</td>
+</tr>
+<tr class="odd">
+<td align="left">2025-07-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">74</td>
+</tr>
+<tr class="even">
+<td align="left">2025-08-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">75</td>
+</tr>
+<tr class="odd">
+<td align="left">2025-09-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">78</td>
+</tr>
+<tr class="even">
+<td align="left">2025-10-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">78</td>
+</tr>
+<tr class="odd">
+<td align="left">2025-11-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">81</td>
+</tr>
+<tr class="even">
+<td align="left">2025-12-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">84</td>
+</tr>
+</tbody>
+</table>
+<p>For each of all twelve months, 245 borough-ZIP pairs have recorded
+data. We see that many areas have zero inspections</p>
+<div id="By_Borough" class="section level2">
+<h2>By borough</h2>
+<pre class="r"><code>borough_df =
+  rats_df |&gt;
+  group_by(borough) |&gt;
+  summarize(rat_reports = sum(n_rat), 
+            all_requests = sum(n_311))
+
+borough_df =
+  borough_df |&gt;
+  mutate(reports_per_10000 = 10000 * rat_reports / all_requests)
+
+borough_df |&gt;
+  arrange(desc(rat_reports)) |&gt;
+  knitr::kable(digits = 1)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">borough</th>
+<th align="right">rat_reports</th>
+<th align="right">all_requests</th>
+<th align="right">reports_per_10000</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">BROOKLYN</td>
+<td align="right">7338</td>
+<td align="right">1073370</td>
+<td align="right">68.4</td>
+</tr>
+<tr class="even">
+<td align="left">MANHATTAN</td>
+<td align="right">5270</td>
+<td align="right">714873</td>
+<td align="right">73.7</td>
+</tr>
+<tr class="odd">
+<td align="left">BRONX</td>
+<td align="right">3389</td>
+<td align="right">832545</td>
+<td align="right">40.7</td>
+</tr>
+<tr class="even">
+<td align="left">QUEENS</td>
+<td align="right">3290</td>
+<td align="right">871160</td>
+<td align="right">37.8</td>
+</tr>
+<tr class="odd">
+<td align="left">STATEN ISLAND</td>
+<td align="right">608</td>
+<td align="right">133579</td>
+<td align="right">45.5</td>
+</tr>
+</tbody>
+</table>
+<p>In 2025, Brooklyn has the most reports of rats with 7338 and
+Manhattan was second with 5270. By proportion of 311 requests that were
+rat-related, Manhattan was the highest with 73.7 rat-related requests
+per 10,000 compared to 68.4 in Brooklyn.</p>
+</div>
+<div id="Rat_Report_Frequency" class="section level2">
+<h2>Rat report frequency</h2>
+<pre class="r"><code>month_df =
+  rats_df |&gt;
+  group_by(borough, month) |&gt;
+  summarize(
+    rat_reports = sum(n_rat),
+    all_requests = sum(n_311),
+    .groups = &quot;drop&quot;
+  ) |&gt;
+  mutate(reports_per_10000 = 10000 * rat_reports / all_requests)</code></pre>
+<pre class="r"><code>month_df |&gt;
+  ggplot(aes(x = month, y = reports_per_10000, color = borough)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_breaks = &quot;1 month&quot;, date_labels = &quot;%b&quot;) +
+  labs(
+    title = &quot;Rat reports made up a larger share of summer 311 requests&quot;,
+    x = NULL, y = &quot;Rat reports per 10,000 requests&quot;, color = &quot;Borough&quot;
+  ) +
+  theme(legend.position = &quot;bottom&quot;)</code></pre>
+<p><img src="EDA_files/figure-html/unnamed-chunk-5-1.png" alt="" width="90%" />
+We see that the share of rat reports peaks in the summer months and is
+the least in the winter. This trend is consistent for all five
+burroughs.</p>
 </div>
 
 

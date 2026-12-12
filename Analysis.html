@@ -356,8 +356,29 @@ div.tocify {
     </li>
   </ul>
 </li>
-<li>
-  <a href="Analysis.html">Analysis</a>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Analysis
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="Analysis.html#Paired_T_Test">Paired T-Test</a>
+    </li>
+    <li>
+      <a href="Analysis.html#Hierarchical_Clustering">Hierarchical Clustering</a>
+    </li>
+    <li>
+      <a href="Analysis.html#Cluster_Profiles">Cluster Profiles</a>
+    </li>
+    <li>
+      <a href="Analysis.html#Cluster_Map">Where the Clusters Are</a>
+    </li>
+    <li>
+      <a href="Analysis.html#Cluster_Interpretation">Cluster Interpretation</a>
+    </li>
+  </ul>
 </li>
 <li class="dropdown">
   <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -406,8 +427,361 @@ div.tocify {
 </div>
 
 
-<div id="section" class="section level1">
-<h1></h1>
+<div id="Paired_T_Test" class="section level1">
+<h1>Paired T-Test</h1>
+<pre class="r"><code>library(tidyverse)
+library(dendextend)
+
+knitr::opts_chunk$set(
+  message = FALSE,
+  warning = FALSE,
+  dpi = 300,
+  fig.align = &quot;center&quot;
+)
+
+cluster_colors = c(
+  &quot;1&quot; = &quot;#D1495B&quot;,
+  &quot;2&quot; = &quot;#00798C&quot;,
+  &quot;3&quot; = &quot;#EDAE49&quot;,
+  &quot;4&quot; = &quot;#30638E&quot;
+)
+
+theme_set(
+  theme_minimal(base_size = 13) +
+    theme(
+      plot.title = element_text(face = &quot;bold&quot;, size = 16),
+      plot.subtitle = element_text(color = &quot;grey35&quot;),
+      plot.caption = element_text(color = &quot;grey50&quot;, size = 9),
+      panel.grid.minor = element_blank(),
+      legend.position = &quot;bottom&quot;
+    )
+)</code></pre>
+<div id="data" class="section level2">
+<h2>Data</h2>
+<pre class="r"><code>rats_df =
+  read_csv(
+    &quot;data/nyc_rats_housing_sanitation_2025.csv&quot;,
+    col_types = cols(zip = col_character(), month = col_date())
+  )</code></pre>
+</div>
+<div id="summer-and-winter-rates-for-each-zip" class="section level2">
+<h2>Summer and winter rates for each ZIP</h2>
+<pre class="r"><code>season_df =
+  rats_df |&gt;
+  mutate(season = case_when(
+    lubridate::month(month) %in% c(6, 7, 8) ~ &quot;summer&quot;,
+    lubridate::month(month) %in% c(12, 1, 2) ~ &quot;winter&quot;)) |&gt;
+  filter(!is.na(season)) |&gt;
+  group_by(borough, zip, season) |&gt;
+  summarize(rat = sum(n_rat), req = sum(n_311), .groups = &quot;drop&quot;) |&gt;
+  mutate(rate = 10000 * rat / req) |&gt;
+  filter(req &gt;= 100) |&gt;
+  select(borough, zip, season, rate) |&gt;
+  pivot_wider(names_from = season, values_from = rate) |&gt;
+  drop_na()
+
+season_df |&gt;
+  summarize(
+    n_zips = n(),
+    mean_summer = mean(summer),
+    mean_winter = mean(winter),
+    mean_difference = mean(summer - winter)
+  ) |&gt;
+  knitr::kable(digits = 1)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="right">n_zips</th>
+<th align="right">mean_summer</th>
+<th align="right">mean_winter</th>
+<th align="right">mean_difference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">183</td>
+<td align="right">67.2</td>
+<td align="right">36.1</td>
+<td align="right">31.1</td>
+</tr>
+</tbody>
+</table>
+<p>Each ZIP is compared with itself, so a paired t test is appropriate.
+ZIPs with fewer than 100 requests in a season are excluded because their
+rates are unstable.</p>
+</div>
+<div id="paired-t-test" class="section level2">
+<h2>Paired t test</h2>
+<pre class="r"><code>t.test(season_df$summer, season_df$winter, paired = TRUE)</code></pre>
+<pre><code>## 
+##  Paired t-test
+## 
+## data:  season_df$summer and season_df$winter
+## t = 10.082, df = 182, p-value &lt; 2.2e-16
+## alternative hypothesis: true mean difference is not equal to 0
+## 95 percent confidence interval:
+##  25.02289 37.20091
+## sample estimates:
+## mean difference 
+##         31.1119</code></pre>
+</div>
+<div id="T_Test_Interpretation" class="section level2">
+<h2>Interpretation</h2>
+<p>We used a paired t test because each ZIP code contributes both a
+summer rate (June to August) and a winter rate (December to February),
+so the two measurements are not independent. Testing the within ZIP
+differences removes the variation that comes from some neighborhoods
+always reporting more rats than others.</p>
+<p>Across 183 ZIP codes, rat reports made up a larger share of 311
+requests in summer than in winter. The mean summer rate was 67.2 rat
+reports per 10,000 requests, compared with 36.1 in winter, a mean
+difference of 31.1 (95% CI: 25.0 to 37.2). This difference was
+statistically significant (t = 10.08, df = 182, p &lt; 0.001), so we
+reject the null hypothesis that the mean summer and winter rates are
+equal.</p>
+<p>This agrees with the seasonal pattern in our exploratory plots, where
+rat reports peaked in the summer months in all five boroughs. One
+limitation is that the paired t test assumes the differences are roughly
+normally distributed. With 183 ZIP codes the test is fairly robust to
+this, but a Wilcoxon signed rank test could be used as a check.</p>
+</div>
+</div>
+<div id="Cluster_Analysis" class="section level1">
+<h1>Cluster Analysis</h1>
+<div id="zip-level-rates-for-2025" class="section level2">
+<h2>ZIP level rates for 2025</h2>
+<pre class="r"><code>zip_df =
+  rats_df |&gt;
+  group_by(borough, zip) |&gt;
+  summarize(
+    n_311 = sum(n_311),
+    n_rat = sum(n_rat),
+    sanitation = sum(illegal_dumping + missed_collection + dumpster_complaints),
+    housing = sum(n_hpd_nonpest),
+    n_initial = sum(n_initial),
+    n_positive = sum(n_positive),
+    .groups = &quot;drop&quot;
+  ) |&gt;
+  filter(n_311 &gt;= 500, n_initial &gt;= 20) |&gt;
+  mutate(
+    rat_per_10000 = 10000 * n_rat / n_311,
+    sanitation_per_10000 = 10000 * sanitation / n_311,
+    housing_per_10000 = 10000 * housing / n_311,
+    pct_positive = 100 * n_positive / n_initial
+  )</code></pre>
+<p>ZIPs with fewer than 500 total 311 requests or fewer than 20 initial
+inspections in 2025 are excluded because their rates are unstable. This
+leaves 163 ZIP codes.</p>
+</div>
+<div id="Hierarchical_Clustering" class="section level2">
+<h2>Hierarchical clustering</h2>
+<pre class="r"><code>cluster_vars =
+  zip_df |&gt;
+  select(rat_per_10000, sanitation_per_10000, housing_per_10000, pct_positive) |&gt;
+  scale()
+
+rownames(cluster_vars) = zip_df$zip
+
+hc = hclust(dist(cluster_vars), method = &quot;ward.D2&quot;)
+
+zip_df =
+  zip_df |&gt;
+  mutate(cluster = factor(cutree(hc, k = 4)))</code></pre>
+<p>The four variables are standardized so that each contributes equally
+to the distance between ZIPs. Ward’s method joins the ZIPs whose merger
+adds the least within cluster variation, and the tree is cut into four
+clusters.</p>
+<pre class="r"><code>dend_order = cutree(hc, k = 4)[order.dendrogram(as.dendrogram(hc))]
+branch_colors = unname(cluster_colors[as.character(unique(dend_order))])
+
+dend =
+  as.dendrogram(hc) |&gt;
+  color_branches(k = 4, col = branch_colors) |&gt;
+  set(&quot;branches_lwd&quot;, 0.8) |&gt;
+  set(&quot;labels&quot;, rep(&quot;&quot;, nobs(as.dendrogram(hc))))
+
+dend_gg = as.ggdend(dend)
+
+cluster_labels =
+  tibble(x = seq_along(dend_order), cluster = as.character(dend_order)) |&gt;
+  group_by(cluster) |&gt;
+  summarize(x = mean(x), n = n()) |&gt;
+  mutate(label = paste0(&quot;Cluster &quot;, cluster, &quot;\n&quot;, n, &quot; ZIPs&quot;))
+
+ggplot(dend_gg, labels = FALSE) +
+  geom_label(
+    data = cluster_labels,
+    aes(x = x, y = -1.2, label = label, fill = cluster),
+    color = &quot;white&quot;, fontface = &quot;bold&quot;, size = 4,
+    label.size = 0, inherit.aes = FALSE
+  ) +
+  scale_fill_manual(values = cluster_colors, guide = &quot;none&quot;) +
+  scale_y_continuous(expand = expansion(mult = c(0.08, 0.02))) +
+  labs(
+    title = &quot;NYC ZIP codes fall into four rat and sanitation profiles&quot;,
+    subtitle = &quot;Hierarchical clustering (Ward&#39;s method) on standardized 2025 rates&quot;,
+    caption = &quot;Data: NYC 311, HPD violations and DOHMH rodent inspections, 2025&quot;
+  ) +
+  theme_void(base_size = 13) +
+  theme(
+    plot.title = element_text(face = &quot;bold&quot;, size = 16),
+    plot.subtitle = element_text(color = &quot;grey35&quot;),
+    plot.caption = element_text(color = &quot;grey50&quot;, size = 9),
+    plot.margin = margin(10, 10, 10, 10)
+  )</code></pre>
+<p><img src="Analysis_files/figure-html/dendrogram-1.png" alt="" width="3900" style="display: block; margin: auto;" /></p>
+</div>
+<div id="Cluster_Profiles" class="section level2">
+<h2>What makes each cluster different</h2>
+<pre class="r"><code>profile_df =
+  as_tibble(cluster_vars) |&gt;
+  mutate(cluster = zip_df$cluster) |&gt;
+  group_by(cluster) |&gt;
+  summarize(across(everything(), mean)) |&gt;
+  pivot_longer(-cluster, names_to = &quot;variable&quot;, values_to = &quot;z&quot;) |&gt;
+  mutate(variable = recode(variable,
+    rat_per_10000 = &quot;Rat reports\nper 10,000 requests&quot;,
+    sanitation_per_10000 = &quot;Sanitation complaints\nper 10,000 requests&quot;,
+    housing_per_10000 = &quot;Housing violations\nper 10,000 requests&quot;,
+    pct_positive = &quot;Inspections\nfinding rats (%)&quot;))
+
+profile_df |&gt;
+  ggplot(aes(x = variable, y = fct_rev(cluster), fill = z)) +
+  geom_tile(color = &quot;white&quot;, linewidth = 1.5) +
+  geom_text(aes(label = sprintf(&quot;%.1f&quot;, z)), size = 4.5, fontface = &quot;bold&quot;) +
+  scale_fill_gradient2(low = &quot;#30638E&quot;, mid = &quot;white&quot;, high = &quot;#D1495B&quot;, midpoint = 0) +
+  labs(
+    title = &quot;Cluster profiles&quot;,
+    subtitle = &quot;Average standardized value (0 = average ZIP)&quot;,
+    x = NULL, y = &quot;Cluster&quot;, fill = &quot;z score&quot;
+  ) +
+  theme(panel.grid = element_blank(), legend.key.width = unit(1.5, &quot;cm&quot;))</code></pre>
+<p><img src="Analysis_files/figure-html/profile-heatmap-1.png" alt="" width="2700" style="display: block; margin: auto;" /></p>
+<pre class="r"><code>zip_df |&gt;
+  group_by(cluster) |&gt;
+  summarize(
+    n_zips = n(),
+    across(c(rat_per_10000, sanitation_per_10000,
+             housing_per_10000, pct_positive), mean)
+  ) |&gt;
+  knitr::kable(
+    digits = 1,
+    col.names = c(&quot;Cluster&quot;, &quot;ZIPs&quot;, &quot;Rat reports per 10k&quot;,
+                  &quot;Sanitation per 10k&quot;, &quot;Housing violations per 10k&quot;,
+                  &quot;% inspections positive&quot;)
+  )</code></pre>
+<table style="width:100%;">
+<colgroup>
+<col width="7%" />
+<col width="4%" />
+<col width="19%" />
+<col width="18%" />
+<col width="26%" />
+<col width="22%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Cluster</th>
+<th align="right">ZIPs</th>
+<th align="right">Rat reports per 10k</th>
+<th align="right">Sanitation per 10k</th>
+<th align="right">Housing violations per 10k</th>
+<th align="right">% inspections positive</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">1</td>
+<td align="right">36</td>
+<td align="right">69.3</td>
+<td align="right">133.2</td>
+<td align="right">3715.3</td>
+<td align="right">22.6</td>
+</tr>
+<tr class="even">
+<td align="left">2</td>
+<td align="right">71</td>
+<td align="right">43.2</td>
+<td align="right">242.3</td>
+<td align="right">1045.5</td>
+<td align="right">16.3</td>
+</tr>
+<tr class="odd">
+<td align="left">3</td>
+<td align="right">29</td>
+<td align="right">87.6</td>
+<td align="right">250.0</td>
+<td align="right">1217.3</td>
+<td align="right">43.9</td>
+</tr>
+<tr class="even">
+<td align="left">4</td>
+<td align="right">27</td>
+<td align="right">33.6</td>
+<td align="right">558.1</td>
+<td align="right">805.1</td>
+<td align="right">6.3</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="Cluster_Map" class="section level2">
+<h2>Where the clusters are</h2>
+<pre class="r"><code>zip_df |&gt;
+  count(borough, cluster) |&gt;
+  mutate(borough = str_to_title(borough)) |&gt;
+  ggplot(aes(x = n, y = fct_rev(borough), fill = cluster)) +
+  geom_col(width = 0.7) +
+  scale_fill_manual(values = cluster_colors) +
+  labs(
+    title = &quot;Cluster membership by borough&quot;,
+    x = &quot;Number of ZIP codes&quot;, y = NULL, fill = &quot;Cluster&quot;
+  ) +
+  theme(panel.grid.major.y = element_blank())</code></pre>
+<p><img src="Analysis_files/figure-html/borough-bar-1.png" alt="" width="2700" style="display: block; margin: auto;" /></p>
+<pre class="r"><code>pca = prcomp(cluster_vars)
+var_explained = round(100 * summary(pca)$importance[2, 1:2], 1)
+
+as_tibble(pca$x[, 1:2]) |&gt;
+  mutate(cluster = zip_df$cluster) |&gt;
+  ggplot(aes(x = PC1, y = PC2, color = cluster, fill = cluster)) +
+  stat_ellipse(geom = &quot;polygon&quot;, alpha = 0.12, level = 0.9, color = NA) +
+  geom_point(size = 2.4, alpha = 0.85) +
+  scale_color_manual(values = cluster_colors) +
+  scale_fill_manual(values = cluster_colors) +
+  labs(
+    title = &quot;Each cluster occupies its own region&quot;,
+    subtitle = &quot;ZIP codes projected onto the first two principal components&quot;,
+    x = paste0(&quot;PC1 (&quot;, var_explained[1], &quot;% of variance)&quot;),
+    y = paste0(&quot;PC2 (&quot;, var_explained[2], &quot;% of variance)&quot;),
+    color = &quot;Cluster&quot;, fill = &quot;Cluster&quot;
+  )</code></pre>
+<p><img src="Analysis_files/figure-html/pca-plot-1.png" alt="" width="2400" style="display: block; margin: auto;" /></p>
+</div>
+<div id="Cluster_Interpretation" class="section level2">
+<h2>Interpretation</h2>
+<p>Hierarchical clustering grouped the 163 ZIP codes into four distinct
+profiles. Cluster 1 (36 ZIPs, mostly in the Bronx and Manhattan) stands
+out for very high housing violations, about 3,700 per 10,000 requests,
+with above average rat reports. Cluster 2 (71 ZIPs) is the typical group
+and sits near the citywide average on every measure. Cluster 3 (29 ZIPs,
+spread across Brooklyn, Manhattan and Queens) is the rat hot spot group,
+with the most rat reports (87.6 per 10,000 requests) and 43.9% of
+inspections finding rat activity. Cluster 4 (27 ZIPs, including all of
+Staten Island and much of eastern Queens) has the most sanitation
+complaints but the fewest rats, with only 6.3% of inspections
+positive.</p>
+<p>These profiles suggest that sanitation complaints alone do not
+predict rat activity. The ZIPs with the most dumping and missed
+collection complaints actually had the lowest rat burden, possibly
+because these lower density areas report sanitation problems more often.
+In contrast, high rat activity appeared both alongside poor housing
+conditions (Cluster 1) and independently of them (Cluster 3). The PCA
+plot shows that the clusters occupy distinct regions, although Clusters
+1 and 3 overlap somewhat. Because clustering is exploratory, these
+groups describe patterns in the data rather than causal
+relationships.</p>
+</div>
 </div>
 
 

@@ -21,7 +21,17 @@ navbar:
         - text: "Combine Tables"
           href: Data.html#Combine_Tables
     - text: "Analysis"
-      href: Analysis.html
+      menu:
+        - text: "Paired T-Test"
+          href: Analysis.html#Paired_T_Test
+        - text: "Hierarchical Clustering"
+          href: Analysis.html#Hierarchical_Clustering
+        - text: "Cluster Profiles"
+          href: Analysis.html#Cluster_Profiles
+        - text: "Where the Clusters Are"
+          href: Analysis.html#Cluster_Map
+        - text: "Cluster Interpretation"
+          href: Analysis.html#Cluster_Interpretation
     - text: "Exploratory Data Analysis"
       menu:
         - text: "By Borough"
