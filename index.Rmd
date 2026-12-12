@@ -8,5 +8,18 @@ output:
 
 # Project Overview
 
+We've all seen our fair share of rats running around on the streets and in the subways. We want to explore three questions.
+
+1. How are rat sightings distributed across New York?
+2. How is frequency of housing violations associated with rat sightings?
+3. Over time, how have the number of 311 requests changed with the number of rat sightings?
+
+Click through the tabs to find out.
+
 # Meet the Team 
- 
+
+Francis Alford
+Isabella Nguyen
+Srisai Saavarni Chilukuri
+Janvi Garg
+Jia Varkey
