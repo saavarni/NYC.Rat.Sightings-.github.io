@@ -33,6 +33,7 @@
 <link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
 <script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 <link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
@@ -222,6 +223,9 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
 
 
@@ -420,6 +424,14 @@ div.tocify {
 
 <div id="header">
 
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
 
 
 <h1 class="title toc-ignore">Exploratory Data Analysis</h1>
@@ -431,13 +443,7 @@ div.tocify {
 more rat sightings. One complication is that some areas have more 311
 requests than others.</p>
 <p>One row:</p>
-<pre class="r"><code>rats_df =
-  read_csv(
-    &quot;data/nyc_rats_housing_sanitation_2025.csv&quot;,
-    col_types = cols(zip = col_character(), month = col_date())
-  )
-
-rats_df |&gt;
+<pre class="r"><code>rats_df |&gt;
   filter(borough == &quot;BROOKLYN&quot;, zip == &quot;11221&quot;, month == as.Date(&quot;2025-07-01&quot;)) |&gt;
   select(n_311, n_rat, n_hpd_nonpest, n_initial, n_positive) |&gt;
   knitr::kable()</code></pre>
@@ -643,7 +649,7 @@ per 10,000 compared to 68.4 in Brooklyn.</p>
     x = NULL, y = &quot;Rat reports per 10,000 requests&quot;, color = &quot;Borough&quot;
   ) +
   theme(legend.position = &quot;bottom&quot;)</code></pre>
-<p><img src="EDA_files/figure-html/unnamed-chunk-5-1.png" alt="" width="90%" />
+<p><img src="EDA_files/figure-html/unnamed-chunk-4-1.png" alt="" width="90%" />
 We see that the share of rat reports peaks in the summer months and is
 the least in the winter. This trend is consistent for all five
 burroughs.</p>
@@ -684,6 +690,11 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
 <script>
 $(document).ready(function ()  {

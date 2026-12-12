@@ -4,6 +4,7 @@ output:
   html_document:
     toc: true
     toc_float: true
+    code_folding: hide
 ---
 
 ```{r setup, include=FALSE}
@@ -26,19 +27,21 @@ theme_set(theme_minimal() + theme(legend.position = "bottom"))
 We want to see whether areas with more housing violations also had more rat sightings. One complication is that some areas have more 311 requests than others.
 
 One row:
-
-```{r}
+```{r load-data, include=FALSE}
 rats_df =
   read_csv(
     "data/nyc_rats_housing_sanitation_2025.csv",
     col_types = cols(zip = col_character(), month = col_date())
   )
+```
 
+```{r one-row}
 rats_df |>
   filter(borough == "BROOKLYN", zip == "11221", month == as.Date("2025-07-01")) |>
   select(n_311, n_rat, n_hpd_nonpest, n_initial, n_positive) |>
   knitr::kable()
 ```
+
 This row represents the area both in Brooklyn and in ZIP code 11221 during the month of July, 2025. During this time, there were 67 rat-sighting requests out of 3448 total 311 rerquests. There were 843 housing violations. Health inspectors found signs of rats on 293 of 2,335 initial visits.
 
 
