@@ -42,7 +42,7 @@ rats_df |>
   knitr::kable()
 ```
 
-This row represents the area both in Brooklyn and in ZIP code 11221 during the month of July, 2025. During this time, there were 67 rat-sighting requests out of 3448 total 311 rerquests. There were 843 housing violations. Health inspectors found signs of rats on 293 of 2,335 initial visits.
+This row represents the area both in Brooklyn and in ZIP code 11221 during the month of July, 2025. During this time, there were 67 rat-sighting requests out of 3448 total 311 requests. There were 843 housing violations. Health inspectors found signs of rats on 293 of 2,335 initial visits.
 
 
 ```{r}
@@ -104,7 +104,7 @@ month_df |>
   ) +
   theme(legend.position = "bottom")
 ```
-We see that the share of rat reports peaks in the summer months and is the least in the winter. This trend is consistent for all five burroughs.
+We see that the share of rat reports peaks in the summer months and is the least in the winter. This trend is consistent for all five boroughs.
 
 ## Do ZIPs with more housing violations also report more rats? {#Housing_and_Rats}
 

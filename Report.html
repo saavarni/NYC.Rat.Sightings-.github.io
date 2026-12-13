@@ -360,7 +360,7 @@ Alford, Jia Varkey, Janvi Garg</h4>
 <hr>
 <div id="i.-motivation" class="section level2">
 <h2>I. Motivation</h2>
-<p><img src="images/rat-pizza.gif" alt="Pizza Rat gif" width="300" style="float: right; margin: 0 20px 10px 0;"></p>
+<p><img src="images/rat-pizza.gif" alt="Pizza Rat gif" width="250" style="float: right; margin: 10px 10px 10px 10px;"></p>
 <p>Originating in <a
 href="https://www.science.org/doi/10.1126/science.adp1166?referrer=https%3A%2F%2Fwww.google.com%2F">southeast
 Asia</a> millions of years ago, the genus <em>Rattus</em> are human
@@ -417,10 +417,11 @@ href="https://www.nyc.gov/mayors-office/news/2026/10/mayor-mamdani-installs-broo
 trash bins at residential units with more than 30 units, with a goal of
 completing waist containerization city-wide by 2031.</p>
 <p>As residents of New York, our team all have our fair share of rat
-encounters in the subway, on sidewalks at night, and in city parks. This
-project attempts to explore the distribution of the rat population
-across New York and its relationship to housing maintenance violations
-and 311 requests. Housing maintenance violations are enforced by the <a
+encounters in the subway, on sidewalks at night, and in city parks.
+<em>This project attempts to explore the distribution of the rat
+population across New York and its relationship to housing maintenance
+violations and 311 requests.</em> Housing maintenance violations are
+enforced by the <a
 href="https://www.nyc.gov/site/hpd/services-and-information/code-enforcement.page">Department
 of Housing Preservation &amp; Development (HPD)</a> on residential
 buildings across the five boroughs. Residential properties must follow
@@ -478,8 +479,9 @@ increased concentration rat sightings, but also the presence of older
 and vacant households as well as low education within the neighborhood.
 Akin to this study’s synthesis of rat sighting data and housing data, we
 aim to investigate rats using municipal open data on residences in NYC.
-Here, we focus on Housing maintenance code violations and the 311
-service requests made to the New York city government.</p>
+Here, we focus on Housing maintenance code violations, government
+conducted rodent inspections, and the 311 service requests made to the
+New York city government.</p>
 <hr>
 </div>
 <div id="iii.-initial-questions" class="section level2">
@@ -504,6 +506,37 @@ code violations, and 311 service requests using <a
 href="https://www.nyc.gov/opendata">NYC Open Data</a>, a working archive
 of a variety of New York city government data produced by their agencies
 regularly.</p>
+<table>
+<caption>NYC Open Data sources</caption>
+<colgroup>
+<col width="35%" />
+<col width="64%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Dataset</th>
+<th align="left">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">311 Service Requests from 2010 to Present</td>
+<td align="left">Total 311 requests, rat sightings, sanitation
+complaints</td>
+</tr>
+<tr class="even">
+<td align="left">Housing Maintenance Code Violations</td>
+<td align="left">Housing violation counts, non-pest and pest
+violations</td>
+</tr>
+<tr class="odd">
+<td align="left">Rodent Inspection</td>
+<td align="left">Initial inspections before a violation, inspections
+where a rat was spotted</td>
+</tr>
+</tbody>
+</table>
+<p><br></p>
 </div>
 <div id="helper-objects" class="section level3">
 <h3>Helper Objects</h3>
@@ -526,6 +559,7 @@ helped us to download the NYC Open Data files from a web API.</p>
 
   httr::content(reply, as = &quot;parsed&quot;, col_types = cols(.default = col_character()))
 }</code></pre>
+<p><br></p>
 </div>
 <div id="export-and-cleaning-of-the-311-service-requests-dataset"
 class="section level3">
@@ -576,6 +610,7 @@ combination.</p>
     zip %in% zip_codes_to_keep) |&gt;
   group_by(borough, zip, month) |&gt;
   summarize(n_311 = sum(n_311), .groups = &quot;drop&quot;)</code></pre>
+<p><br></p>
 </div>
 <div id="export-and-cleaning-of-rat-sightings-data"
 class="section level3">
@@ -629,13 +664,15 @@ the 311 service requests classified as rat sightings.</p>
 rat_month = rat_clean |&gt; count(borough, zip, month, name = &quot;n_rat&quot;)
 
 head(rat_month)</code></pre>
+<p><br></p>
 </div>
 <div id="sanitation-complaints" class="section level3">
 <h3>311 sanitation complaints</h3>
 <p>Similar to filtering for rat sightings, we filtered for sanitation
 complaints in 311 service requests. Here, sanitation complaints are
 defined as “Missed Collection”, “Illegal Dumping”, and “Dumpster
-Complaint”. We used <code>sprintf()</code> again</p>
+Complaint”. We used <code>sprintf()</code> again to filter for date and
+complaint type.</p>
 <pre class="r"><code>sanitation_parts = list()
 
 for (i in 1:12) {
@@ -664,6 +701,17 @@ for (i in 1:12) {
 
 sanitation_raw = bind_rows(sanitation_parts)
 stopifnot(!anyNA(sanitation_raw$unique_key), !anyDuplicated(sanitation_raw$unique_key))</code></pre>
+<p>After filtering for sanitation complaints, this set underwent
+extensive cleaning. Just as before, a <code>month</code> variable was
+created using the first 7 characters of <code>created_date</code> to
+define the month of the request. <code>recode()</code> was used to
+recode the complaint type’s labels to a tidier format.
+<code>pivot_wider</code> reshaped our complaint type column into one
+column per category, counting them. If a category had no complaints,
+<code>values_fill = 0</code> input a 0 if a complaint type had no
+recorded instance. The resulting variables <code>illegal_dumping</code>,
+<code>missed_collection</code>, and <code>dumpster_complaints</code>
+track the number of 311 requests for their respective categories.</p>
 <pre class="r"><code>sanitation_clean =
   sanitation_raw |&gt;
   mutate(
@@ -690,16 +738,13 @@ sanitation_month =
   pivot_wider(names_from = category, values_from = n_requests, values_fill = 0)
 
 head(sanitation_month)</code></pre>
-<p>The resulting variables <code>illegal_dumping</code>,
-<code>missed_collection</code>, and <code>dumpster_complaints</code>
-track the number of 311 requests for their respective categories.</p>
+<p><br></p>
 </div>
-</div>
-<div id="housing-violations" class="section level2">
-<h2>4. Housing violations</h2>
-<p>Since there are almost one million records, a lot of filtering
-happens in the api query. We use the SoSQL case() to assign definitions
-to the given codes.</p>
+<div id="hpd-housing-violations" class="section level3">
+<h3>HPD housing violations</h3>
+<p>There are almost one million records in this dataset. Most of the
+filtering for this dataset occurred within the API query. We used the
+SoSQL case() to assign definitions to the given codes.</p>
 <pre class="r"><code>housing_url = &quot;https://data.cityofnewyork.us/resource/wvxf-dwi5.csv&quot;
 
 # CASE assigns one label to each order code.
@@ -733,6 +778,14 @@ for (i in 1:12) {
 }
 
 housing_raw = bind_rows(housing_parts)</code></pre>
+<p>Borough and zipcode were cleaned as before. <code>keep_nonpest</code>
+is a logical variable that flags class violations if they are in the
+nonpest category. The resulting variable <code>n_hpd</code> gives the
+count of housing code violations recorded by NYC Housing Preservation
+and Development. We also created variable <code>n_hpd_nonpest</code>
+which excludes rat, pest, and bedbugs. We also excluded owner
+registration violations since we want the variable to measure physical
+housing problems that could be associated with rat activity.</p>
 <pre class="r"><code>housing_clean =
   housing_raw |&gt;
   mutate(
@@ -754,15 +807,13 @@ housing_month =
   )
 
 head(housing_month)</code></pre>
-<p>The resulting variable <code>n_hpd</code> gives the count of housing
-code violations recorded by NYC Housing Preservation and Development. We
-also created variable <code>n_hpd_nonpest</code> which excludes rat,
-pest, and bedbugs. We also excluded owner registration violations since
-we want the variable to measure physical housing problems that could be
-associated with rat activity.</p>
+<p><br></p>
 </div>
-<div id="rodent-inspections" class="section level2">
-<h2>5. Rodent inspections</h2>
+<div id="rodent-inspections" class="section level3">
+<h3>Rodent inspections</h3>
+<p>The goal of this export and cleaning is to document rodent
+inspections and their scores. Again, <code>sprintf()</code> was used to
+filter for date and inspection type.</p>
 <pre class="r"><code>inspection_url = &quot;https://data.cityofnewyork.us/resource/p937-wjvj.csv&quot;
 inspection_parts = list()
 
@@ -793,6 +844,10 @@ for (i in 1:12) {
 }
 
 inspection_raw = bind_rows(inspection_parts)</code></pre>
+<p><code>distinct()</code> drops duplicate rows. We also filtered only
+for inspections where a score was reported (pass/fail).
+<code>rat_positive</code> tracks when rat activity is mentioned during
+the inspection.</p>
 <pre class="r"><code>rat_results = c(
   &quot;Failed for Rat Activity&quot;,
   &quot;Failed for Rat Activity and Other Reason&quot;
@@ -830,9 +885,10 @@ initial rodent inspection visits that lead to a scored result, including
 passing and failing. This variable excludes follow-up visits.
 <code>n_positive</code> is the subset of <code>n_initial</code> that
 failed for rat activity, including burrows or droppings.</p>
+<p><br></p>
 </div>
-<div id="combine-tables" class="section level2">
-<h2>Combine tables</h2>
+<div id="combining-everything" class="section level3">
+<h3>Combining everything</h3>
 <pre class="r"><code>keys = c(&quot;borough&quot;, &quot;zip&quot;, &quot;month&quot;)
 
 nyc_month =
@@ -854,23 +910,774 @@ nyc_month =
 
 
 head(nyc_month)</code></pre>
-<p>The final table, stored as
-<code>nyc_rats_housing_sanitation_2025.csv</code> contains the
+<p><code>full_join()</code> on borough, zip, and month keeps ever
+combination that appears in any of the data frames collected.
+<code>relationship = "one-to-one"</code> acts as a safety check,
+producing an error if any dataframe has duplicate keys.
+<code>complete()</code> was utilized to ensure every borough-zipcode
+pair has all 12 months of the year. If there was a missing month, an
+empty row was added. We replaced missing counts with 0, assuming that if
+there were no records, there were zero events. The final table, stored
+as <code>nyc_rats_housing_sanitation_2025.csv</code> contains the
 previously mentioned variables, along with
 <code>rat_reports_per_10000_311</code> measuring the share of 311
 requests devoted to right sightings scaled to per 10,000 requests, and
 <code>pct_inspections_positive</code>, measuring the percentage of
 initial vists where rat activity was seen.</p>
-<pre class="r"><code>write_csv(nyc_month, &quot;data/nyc_rats_housing_sanitation_2025.csv&quot;)</code></pre>
+<hr>
 </div>
-<div id="exploratory-analysis" class="section level2">
-<h2>Exploratory Analysis</h2>
 </div>
-<div id="additional-analysis" class="section level2">
-<h2>Additional Analysis</h2>
+<div id="v.-exploratory-analysis" class="section level2">
+<h2>V. Exploratory Analysis</h2>
+<p><strong>For simplicity, our analyses are restricted only to the year
+2025.</strong></p>
+<p>One limitation is that some areas may have more 311 service requests
+for everything. A raw count of rat reports may just measure how often
+people call rather than the number of rats. To demonstrate this, we
+begin our analysis by comparing the counts of 311 service requests
+(<code>n_311</code>), rat sightings (<code>n_rat</code>),
+nonpest-related housing violations (<code>n_hpd_nonpest</code>), the
+amount of first-time health inspections, and how many of these initial
+inspections found signs of rats (<code>n_initial</code>).</p>
+<p>Here is one row.</p>
+<pre class="r"><code>rats_df =
+  read_csv(
+    &quot;data/nyc_rats_housing_sanitation_2025.csv&quot;,
+    col_types = cols(zip = col_character(), month = col_date())
+  )
+
+rats_df |&gt;
+  filter(borough == &quot;BROOKLYN&quot;, zip == &quot;11221&quot;, month == as.Date(&quot;2025-07-01&quot;)) |&gt;
+  select(n_311, n_rat, n_hpd_nonpest, n_initial, n_positive) |&gt;
+  knitr::kable()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="right">n_311</th>
+<th align="right">n_rat</th>
+<th align="right">n_hpd_nonpest</th>
+<th align="right">n_initial</th>
+<th align="right">n_positive</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">3448</td>
+<td align="right">67</td>
+<td align="right">843</td>
+<td align="right">2335</td>
+<td align="right">293</td>
+</tr>
+</tbody>
+</table>
+<p>This row represents the area both in Brooklyn and in ZIP code 11221
+during the month of July, 2025. During this time, there were 67
+rat-sighting requests out of 3448 total 311 rerquests. There were 843
+housing violations. Health inspectors found signs of rats on 293 of
+2,335 initial visits.</p>
+<p>We count the frequency of borough-ZIP pairs with recorded rodent
+inspection visits here:</p>
+<pre class="r"><code>rats_df |&gt;
+  group_by(month) |&gt;
+  summarize(
+    rows = n(),
+    areas = n_distinct(borough, zip),
+    areas_without_visits = sum(n_initial == 0)
+  ) |&gt;
+  knitr::kable()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">month</th>
+<th align="right">rows</th>
+<th align="right">areas</th>
+<th align="right">areas_without_visits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">2025-01-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">79</td>
+</tr>
+<tr class="even">
+<td align="left">2025-02-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">84</td>
+</tr>
+<tr class="odd">
+<td align="left">2025-03-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">67</td>
+</tr>
+<tr class="even">
+<td align="left">2025-04-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">75</td>
+</tr>
+<tr class="odd">
+<td align="left">2025-05-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">84</td>
+</tr>
+<tr class="even">
+<td align="left">2025-06-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">70</td>
+</tr>
+<tr class="odd">
+<td align="left">2025-07-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">74</td>
+</tr>
+<tr class="even">
+<td align="left">2025-08-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">75</td>
+</tr>
+<tr class="odd">
+<td align="left">2025-09-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">78</td>
+</tr>
+<tr class="even">
+<td align="left">2025-10-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">78</td>
+</tr>
+<tr class="odd">
+<td align="left">2025-11-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">81</td>
+</tr>
+<tr class="even">
+<td align="left">2025-12-01</td>
+<td align="right">245</td>
+<td align="right">245</td>
+<td align="right">84</td>
+</tr>
+</tbody>
+</table>
+<p>245 borough-zip pairs have recorded visit data in all twelve months
+of 2025. Many areas have 0 inspections listed.</p>
+<p>Now, in our analysis by borough, we decided to use a rate of
+<em>reports per 10,000 requests</em> in order to adjust the amount of
+311 service requests.</p>
+<div id="By_Borough" class="section level4">
+<h4>Rat reports by borough</h4>
+<pre class="r"><code>borough_df =
+  rats_df |&gt;
+  group_by(borough) |&gt;
+  summarize(rat_reports = sum(n_rat), 
+            all_requests = sum(n_311))
+
+borough_df =
+  borough_df |&gt;
+  mutate(reports_per_10000 = 10000 * rat_reports / all_requests)
+
+borough_df |&gt;
+  arrange(desc(rat_reports)) |&gt;
+  knitr::kable(digits = 1)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">borough</th>
+<th align="right">rat_reports</th>
+<th align="right">all_requests</th>
+<th align="right">reports_per_10000</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">BROOKLYN</td>
+<td align="right">7338</td>
+<td align="right">1073370</td>
+<td align="right">68.4</td>
+</tr>
+<tr class="even">
+<td align="left">MANHATTAN</td>
+<td align="right">5270</td>
+<td align="right">714873</td>
+<td align="right">73.7</td>
+</tr>
+<tr class="odd">
+<td align="left">BRONX</td>
+<td align="right">3389</td>
+<td align="right">832545</td>
+<td align="right">40.7</td>
+</tr>
+<tr class="even">
+<td align="left">QUEENS</td>
+<td align="right">3290</td>
+<td align="right">871160</td>
+<td align="right">37.8</td>
+</tr>
+<tr class="odd">
+<td align="left">STATEN ISLAND</td>
+<td align="right">608</td>
+<td align="right">133579</td>
+<td align="right">45.5</td>
+</tr>
+</tbody>
+</table>
+<p>In 2025, Brooklyn has the most reports of rats with 7338 and
+Manhattan was second with 5270. By proportion of 311 requests that were
+rat-related, Manhattan was the highest with 73.7 rat-related requests
+per 10,000 compared to 68.4 in Brooklyn.</p>
 </div>
-<div id="discussion" class="section level2">
-<h2>Discussion</h2>
+<div id="Rat_Report_Frequency" class="section level4">
+<h4>Rat report frequency in 2025</h4>
+<pre class="r"><code>month_df =
+  rats_df |&gt;
+  group_by(borough, month) |&gt;
+  summarize(
+    rat_reports = sum(n_rat),
+    all_requests = sum(n_311),
+    .groups = &quot;drop&quot;
+  ) |&gt;
+  mutate(reports_per_10000 = 10000 * rat_reports / all_requests)</code></pre>
+<pre class="r"><code>month_df |&gt;
+  ggplot(aes(x = month, y = reports_per_10000, color = borough)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_breaks = &quot;1 month&quot;, date_labels = &quot;%b&quot;) +
+  labs(
+    title = &quot;Rat reports made up a larger share of summer 311 requests&quot;,
+    x = NULL, y = &quot;Rat reports per 10,000 requests&quot;, color = &quot;Borough&quot;
+  ) +
+  theme(legend.position = &quot;bottom&quot;)</code></pre>
+<p><img src="Report_files/figure-html/unnamed-chunk-18-1.png" alt="" width="90%" style="display: block; margin: auto;" /></p>
+<p>We see that the share of rat reports peaks in the summer months and
+is the least in the winter. This trend is consistent for all five
+boroughs.</p>
+</div>
+<div id="Housing_and_Rats" class="section level4">
+<h4>Do ZIP codes with more housing violations also report more
+rats?</h4>
+<pre class="r"><code>comparison_df =
+  rats_df |&gt;
+  group_by(borough, zip) |&gt;
+  summarize(
+    housing = sum(n_hpd_nonpest),
+    rat_reports = sum(n_rat),
+    all_requests = sum(n_311),
+    visits = sum(n_initial),
+    .groups = &quot;drop&quot;
+  ) |&gt;
+  filter(all_requests &gt;= 1000, visits &gt;= 30) |&gt;
+  mutate(reports_per_10000 = 10000 * rat_reports / all_requests)</code></pre>
+<pre class="r"><code>housing_plot_df =
+  comparison_df |&gt;
+  select(borough, zip, housing, rat_reports, reports_per_10000) |&gt;
+  pivot_longer(
+    cols = c(rat_reports, reports_per_10000),
+    names_to = &quot;measure&quot;, values_to = &quot;value&quot;
+  ) |&gt;
+  mutate(measure = recode(measure,
+    rat_reports = &quot;Number of rat reports&quot;,
+    reports_per_10000 = &quot;Rat reports per 10,000 requests&quot;))</code></pre>
+<pre class="r"><code>housing_plot_df |&gt;
+  ggplot(aes(x = housing, y = value, color = borough)) +
+  geom_point(alpha = .65) +
+  facet_wrap(~ measure, scales = &quot;free_y&quot;) +
+  labs(title = &quot;Housing violations and rat reporting by ZIP&quot;,
+       x = &quot;Non-pest housing violations in 2025&quot;, y = NULL, color = &quot;Borough&quot;) +
+  theme(legend.position = &quot;bottom&quot;)</code></pre>
+<p><img src="Report_files/figure-html/unnamed-chunk-21-1.png" alt="" width="90%" style="display: block; margin: auto;" /></p>
+<p>It seems that there is a weak positive relationship between the
+number of non-pest housing violations and the number of rat reports,
+although adjusting for total number of 311 requests weakens the
+relationship.</p>
+</div>
+<div id="Inspection_Model" class="section level4">
+<h4>Probability of an inspection finding rat activity</h4>
+<p>We conduct a binomial logistic regression to examine inspections with
+evidence or rats or not (positive inspection vs negative
+inspection).</p>
+<pre class="r"><code>inspection_model =
+  glm(
+    cbind(n_positive, n_initial - n_positive) ~
+      n_hpd_nonpest + borough + factor(month),
+    family = binomial(),
+    data = rats_df |&gt; filter(n_initial &gt; 0)
+  )
+
+summary(inspection_model)</code></pre>
+<pre><code>## 
+## Call:
+## glm(formula = cbind(n_positive, n_initial - n_positive) ~ n_hpd_nonpest + 
+##     borough + factor(month), family = binomial(), data = filter(rats_df, 
+##     n_initial &gt; 0))
+## 
+## Coefficients:
+##                           Estimate Std. Error z value Pr(&gt;|z|)    
+## (Intercept)             -1.377e+00  4.055e-02 -33.955  &lt; 2e-16 ***
+## n_hpd_nonpest           -2.450e-05  1.772e-05  -1.382 0.166903    
+## boroughBROOKLYN         -1.382e-01  2.603e-02  -5.308 1.11e-07 ***
+## boroughMANHATTAN        -2.505e-01  2.963e-02  -8.451  &lt; 2e-16 ***
+## boroughQUEENS            3.597e-01  3.968e-02   9.063  &lt; 2e-16 ***
+## boroughSTATEN ISLAND    -1.303e+00  1.264e-01 -10.310  &lt; 2e-16 ***
+## factor(month)2025-02-01 -3.729e-02  3.520e-02  -1.059 0.289494    
+## factor(month)2025-03-01  6.502e-02  3.350e-02   1.941 0.052295 .  
+## factor(month)2025-04-01 -5.687e-02  3.297e-02  -1.725 0.084514 .  
+## factor(month)2025-05-01 -2.886e-02  3.408e-02  -0.847 0.397053    
+## factor(month)2025-06-01 -1.436e-01  3.451e-02  -4.163 3.14e-05 ***
+## factor(month)2025-07-01 -3.606e-02  3.289e-02  -1.096 0.272890    
+## factor(month)2025-08-01 -1.288e-01  3.383e-02  -3.808 0.000140 ***
+## factor(month)2025-09-01  1.166e-01  3.407e-02   3.423 0.000619 ***
+## factor(month)2025-10-01  2.379e-01  3.477e-02   6.843 7.73e-12 ***
+## factor(month)2025-11-01 -1.315e-01  3.848e-02  -3.417 0.000632 ***
+## factor(month)2025-12-01 -1.709e-01  3.685e-02  -4.638 3.51e-06 ***
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+## 
+## (Dispersion parameter for binomial family taken to be 1)
+## 
+##     Null deviance: 12500  on 2010  degrees of freedom
+## Residual deviance: 11695  on 1994  degrees of freedom
+## AIC: 16526
+## 
+## Number of Fisher Scoring iterations: 4</code></pre>
+<p><strong>Odds ratios and 95% confidence intervals</strong></p>
+<pre class="r"><code>exp(cbind(
+  OR = coef(inspection_model),
+  confint(inspection_model)
+))</code></pre>
+<pre><code>##                                OR     2.5 %    97.5 %
+## (Intercept)             0.2524048 0.2330831 0.2732357
+## n_hpd_nonpest           0.9999755 0.9999408 1.0000102
+## boroughBROOKLYN         0.8709451 0.8276822 0.9166097
+## boroughMANHATTAN        0.7784491 0.7345734 0.8250599
+## boroughQUEENS           1.4328533 1.3255913 1.5487048
+## boroughSTATEN ISLAND    0.2715972 0.2102167 0.3453878
+## factor(month)2025-02-01 0.9634006 0.8991554 1.0322017
+## factor(month)2025-03-01 1.0671832 0.9993864 1.1396595
+## factor(month)2025-04-01 0.9447185 0.8856483 1.0078246
+## factor(month)2025-05-01 0.9715530 0.9087934 1.0386771
+## factor(month)2025-06-01 0.8661931 0.8095465 0.9268052
+## factor(month)2025-07-01 0.9645815 0.9044056 1.0288618
+## factor(month)2025-08-01 0.8791168 0.8227342 0.9394109
+## factor(month)2025-09-01 1.1236861 1.0511302 1.2013048
+## factor(month)2025-10-01 1.2686095 1.1850537 1.3580856
+## factor(month)2025-11-01 0.8767640 0.8129546 0.9453368
+## factor(month)2025-12-01 0.8428799 0.7840827 0.9059426</code></pre>
+<p>The odds ratios show how housing violations, borough, and month are
+associated with the odds of a positive rodent inspection, holding the
+other variables constant. These comparisons suggest that Queens had
+higher odds of positive rodent inspections than the Bronx, while the
+other boroughs had lower odds. October had the highest estimated odds of
+a positive inspection relative to January, while December had the
+lowest.</p>
+<p>Note: if the confidence interval includes 1, the association is not
+statistically significant at the 0.05 level.</p>
+</div>
+<div id="main-takeaways" class="section level4">
+<h4>Main Takeaways</h4>
+<ol style="list-style-type: decimal">
+<li>Brooklyn had the most rat reports in 2025. Manhattan was second with
+5270.</li>
+<li>Manhattan had the highest rate of 311 service requests regarding
+rodents (73.7 per 10,000 requests).</li>
+<li>In all five boroughs, rat reports peak in summer and are lowest in
+the winter in 2025.</li>
+<li>There is a weak positive relationship between the number of non-pest
+housing violations and the number of rat reports.</li>
+<li>In 2025, Queens had higher odds of positive rodent inspections than
+the Bronx, while the rest of the boroughs had lower odds. October had
+the highest estimated odds of a positive inspection relative to January
+and December had the lowest.</li>
+</ol>
+<hr>
+</div>
+</div>
+<div id="vi.-additional-analysis" class="section level2">
+<h2>VI. Additional Analysis</h2>
+<p>After exploratory data analysis was conducted, we decided to
+undertake formal statistical analysis to answer lingering questions.</p>
+<div
+id="given-the-higher-frequency-of-rat-reports-in-the-warmer-months-of-2025-do-these-reports-also-make-up-a-large-proportion-of-311-requests-during-this-time-frame-more-specifically-the-summer"
+class="section level3">
+<h3>Given the higher frequency of rat reports in the warmer months of
+2025, do these reports also make up a large proportion of 311 requests
+during this time frame, more specifically, the summer?</h3>
+<div id="Paired_T_Test" class="section level4">
+<h4>Paired T-Test</h4>
+<p><strong>Summer and winter rates for each ZIP</strong></p>
+<p>We limit our analysis to the summer months of June through August and
+winter months of December, January, and February. We dropped ZIP codes
+with less than 100 service requests total in a season due to their
+instability. A rate of rat reports per 10,000 requests wa computed.</p>
+<pre class="r"><code>season_df =
+  rats_df |&gt;
+  mutate(season = case_when(
+    lubridate::month(month) %in% c(6, 7, 8) ~ &quot;summer&quot;,
+    lubridate::month(month) %in% c(12, 1, 2) ~ &quot;winter&quot;)) |&gt;
+  filter(!is.na(season)) |&gt;
+  group_by(borough, zip, season) |&gt;
+  summarize(rat = sum(n_rat), req = sum(n_311), .groups = &quot;drop&quot;) |&gt;
+  mutate(rate = 10000 * rat / req) |&gt;
+  filter(req &gt;= 100) |&gt;
+  select(borough, zip, season, rate) |&gt;
+  pivot_wider(names_from = season, values_from = rate) |&gt;
+  drop_na()
+
+season_df |&gt;
+  summarize(
+    n_zips = n(),
+    mean_summer = mean(summer),
+    mean_winter = mean(winter),
+    mean_difference = mean(summer - winter)
+  ) |&gt;
+  knitr::kable(digits = 1)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="right">n_zips</th>
+<th align="right">mean_summer</th>
+<th align="right">mean_winter</th>
+<th align="right">mean_difference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">183</td>
+<td align="right">67.2</td>
+<td align="right">36.1</td>
+<td align="right">31.1</td>
+</tr>
+</tbody>
+</table>
+<p>To answer our question, we must compare each ZIP code with their
+report data during the summer and winter of 2025. Thus, the two
+measurements are not independent. Because this data is paired, we chose
+a paired t-test as the appropriate test. Testing the within ZIP
+differences removes the variation that comes from some neighborhoods
+always reporting more rats than others.</p>
+<pre class="r"><code>t.test(season_df$summer, season_df$winter, paired = TRUE)</code></pre>
+<pre><code>## 
+##  Paired t-test
+## 
+## data:  season_df$summer and season_df$winter
+## t = 10.082, df = 182, p-value &lt; 2.2e-16
+## alternative hypothesis: true mean difference is not equal to 0
+## 95 percent confidence interval:
+##  25.02289 37.20091
+## sample estimates:
+## mean difference 
+##         31.1119</code></pre>
+</div>
+<div id="T_Test_Interpretation" class="section level4">
+<h4>Interpretation</h4>
+<p>Across 183 ZIP codes, rat reports made up a larger share of 311
+requests in summer than in winter. The mean summer rate was 67.2 rat
+reports per 10,000 requests, compared with 36.1 in winter, a mean
+difference of 31.1 (95% CI: 25.0 to 37.2). This difference was
+statistically significant (t = 10.08, df = 182, p &lt; 0.001), so we
+reject the null hypothesis that the mean summer and winter rates are
+equal.</p>
+<p>This agrees with the seasonal pattern in our exploratory plots, where
+rat reports peaked in the summer months in all five boroughs. One
+limitation is that the paired t test assumes the differences are roughly
+normally distributed. With 183 ZIP codes the test is fairly robust to
+this, but a Wilcoxon signed rank test could be used as a check.</p>
+</div>
+</div>
+<div
+id="can-we-categorize-zip-codes-based-on-rats-sanitation-and-housing-characteristics"
+class="section level3">
+<h3>Can we categorize ZIP codes based on rats, sanitation, and housing
+characteristics?</h3>
+<div id="Cluster_Analysis" class="section level4">
+<h4>Cluster Analysis</h4>
+<p><strong>ZIP code level rates for 2025</strong></p>
+<pre class="r"><code>zip_df =
+  rats_df |&gt;
+  group_by(borough, zip) |&gt;
+  summarize(
+    n_311 = sum(n_311),
+    n_rat = sum(n_rat),
+    sanitation = sum(illegal_dumping + missed_collection + dumpster_complaints),
+    housing = sum(n_hpd_nonpest),
+    n_initial = sum(n_initial),
+    n_positive = sum(n_positive),
+    .groups = &quot;drop&quot;
+  ) |&gt;
+  filter(n_311 &gt;= 500, n_initial &gt;= 20) |&gt;
+  mutate(
+    rat_per_10000 = 10000 * n_rat / n_311,
+    sanitation_per_10000 = 10000 * sanitation / n_311,
+    housing_per_10000 = 10000 * housing / n_311,
+    pct_positive = 100 * n_positive / n_initial
+  )</code></pre>
+<p>ZIPs with fewer than 500 total 311 requests or fewer than 20 initial
+inspections in 2025 are excluded because their rates are unstable. This
+leaves 163 ZIP codes.</p>
+</div>
+<div id="Hierarchical_Clustering" class="section level4">
+<h4>Hierarchical clustering</h4>
+<p>We performed hierarchical clustering accounting for 4 variables: rat
+reports per 10,000 311 requests, sanitation complaints, housing
+violations per 10,000 requests, and % of initial inspections finding
+rats. The four variables are standardized so that each contributes
+equally to the distance between ZIPs. Ward’s method joins the ZIPs whose
+merger adds the least within cluster variation, and the tree is cut into
+four clusters.</p>
+<pre class="r"><code>cluster_vars =
+  zip_df |&gt;
+  select(rat_per_10000, sanitation_per_10000, housing_per_10000, pct_positive) |&gt;
+  scale()
+
+rownames(cluster_vars) = zip_df$zip
+
+hc = hclust(dist(cluster_vars), method = &quot;ward.D2&quot;)
+
+zip_df =
+  zip_df |&gt;
+  mutate(cluster = factor(cutree(hc, k = 4)))</code></pre>
+<pre class="r"><code>dend_order = cutree(hc, k = 4)[order.dendrogram(as.dendrogram(hc))]
+branch_colors = unname(cluster_colors[as.character(unique(dend_order))])
+
+dend =
+  as.dendrogram(hc) |&gt;
+  color_branches(k = 4, col = branch_colors) |&gt;
+  set(&quot;branches_lwd&quot;, 0.8) |&gt;
+  set(&quot;labels&quot;, rep(&quot;&quot;, nobs(as.dendrogram(hc))))
+
+dend_gg = as.ggdend(dend)
+
+cluster_labels =
+  tibble(x = seq_along(dend_order), cluster = as.character(dend_order)) |&gt;
+  group_by(cluster) |&gt;
+  summarize(x = mean(x), n = n()) |&gt;
+  mutate(label = paste0(&quot;Cluster &quot;, cluster, &quot;\n&quot;, n, &quot; ZIPs&quot;))
+
+ggplot(dend_gg, labels = FALSE) +
+  geom_label(
+    data = cluster_labels,
+    aes(x = x, y = -1.2, label = label, fill = cluster),
+    color = &quot;white&quot;, fontface = &quot;bold&quot;, size = 4,
+    label.size = 0, inherit.aes = FALSE
+  ) +
+  scale_fill_manual(values = cluster_colors, guide = &quot;none&quot;) +
+  scale_y_continuous(expand = expansion(mult = c(0.08, 0.02))) +
+  labs(
+    title = &quot;NYC ZIP codes fall into four rat and sanitation profiles&quot;,
+    subtitle = &quot;Hierarchical clustering (Ward&#39;s method) on standardized 2025 rates&quot;,
+    caption = &quot;Data: NYC 311, HPD violations and DOHMH rodent inspections, 2025&quot;
+  ) +
+  theme_void(base_size = 13) +
+  theme(
+    plot.title = element_text(face = &quot;bold&quot;, size = 16),
+    plot.subtitle = element_text(color = &quot;grey35&quot;),
+    plot.caption = element_text(color = &quot;grey50&quot;, size = 9),
+    plot.margin = margin(10, 10, 10, 10)
+  )</code></pre>
+<p><img src="Report_files/figure-html/dendrogram-1.png" alt="" width="90%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="Cluster_Profiles" class="section level4">
+<h4>What makes each cluster different</h4>
+<pre class="r"><code>profile_df =
+  as_tibble(cluster_vars) |&gt;
+  mutate(cluster = zip_df$cluster) |&gt;
+  group_by(cluster) |&gt;
+  summarize(across(everything(), mean)) |&gt;
+  pivot_longer(-cluster, names_to = &quot;variable&quot;, values_to = &quot;z&quot;) |&gt;
+  mutate(variable = recode(variable,
+    rat_per_10000 = &quot;Rat reports\nper 10,000 requests&quot;,
+    sanitation_per_10000 = &quot;Sanitation complaints\nper 10,000 requests&quot;,
+    housing_per_10000 = &quot;Housing violations\nper 10,000 requests&quot;,
+    pct_positive = &quot;Inspections\nfinding rats (%)&quot;))
+
+profile_df |&gt;
+  ggplot(aes(x = variable, y = fct_rev(cluster), fill = z)) +
+  geom_tile(color = &quot;white&quot;, linewidth = 1.5) +
+  geom_text(aes(label = sprintf(&quot;%.1f&quot;, z)), size = 4.5, fontface = &quot;bold&quot;) +
+  scale_fill_gradient2(low = &quot;#30638E&quot;, mid = &quot;white&quot;, high = &quot;#D1495B&quot;, midpoint = 0) +
+  labs(
+    title = &quot;Cluster profiles&quot;,
+    subtitle = &quot;Average standardized value (0 = average ZIP)&quot;,
+    x = NULL, y = &quot;Cluster&quot;, fill = &quot;z score&quot;
+  ) +
+  theme(panel.grid = element_blank(), legend.key.width = unit(1.5, &quot;cm&quot;))</code></pre>
+<p><img src="Report_files/figure-html/profile-heatmap-1.png" alt="" width="90%" style="display: block; margin: auto;" /></p>
+<pre class="r"><code>zip_df |&gt;
+  group_by(cluster) |&gt;
+  summarize(
+    n_zips = n(),
+    across(c(rat_per_10000, sanitation_per_10000,
+             housing_per_10000, pct_positive), mean)
+  ) |&gt;
+  knitr::kable(
+    digits = 1,
+    col.names = c(&quot;Cluster&quot;, &quot;ZIPs&quot;, &quot;Rat reports per 10k&quot;,
+                  &quot;Sanitation per 10k&quot;, &quot;Housing violations per 10k&quot;,
+                  &quot;% inspections positive&quot;)
+  )</code></pre>
+<table style="width:100%;">
+<colgroup>
+<col width="7%" />
+<col width="4%" />
+<col width="19%" />
+<col width="18%" />
+<col width="26%" />
+<col width="22%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Cluster</th>
+<th align="right">ZIPs</th>
+<th align="right">Rat reports per 10k</th>
+<th align="right">Sanitation per 10k</th>
+<th align="right">Housing violations per 10k</th>
+<th align="right">% inspections positive</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">1</td>
+<td align="right">36</td>
+<td align="right">69.3</td>
+<td align="right">133.2</td>
+<td align="right">3715.3</td>
+<td align="right">22.6</td>
+</tr>
+<tr class="even">
+<td align="left">2</td>
+<td align="right">71</td>
+<td align="right">43.2</td>
+<td align="right">242.3</td>
+<td align="right">1045.5</td>
+<td align="right">16.3</td>
+</tr>
+<tr class="odd">
+<td align="left">3</td>
+<td align="right">29</td>
+<td align="right">87.6</td>
+<td align="right">250.0</td>
+<td align="right">1217.3</td>
+<td align="right">43.9</td>
+</tr>
+<tr class="even">
+<td align="left">4</td>
+<td align="right">27</td>
+<td align="right">33.6</td>
+<td align="right">558.1</td>
+<td align="right">805.1</td>
+<td align="right">6.3</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="Cluster_Map" class="section level4">
+<h4>Where the clusters are</h4>
+<pre class="r"><code>zip_df |&gt;
+  count(borough, cluster) |&gt;
+  mutate(borough = str_to_title(borough)) |&gt;
+  ggplot(aes(x = n, y = fct_rev(borough), fill = cluster)) +
+  geom_col(width = 0.7) +
+  scale_fill_manual(values = cluster_colors) +
+  labs(
+    title = &quot;Cluster membership by borough&quot;,
+    x = &quot;Number of ZIP codes&quot;, y = NULL, fill = &quot;Cluster&quot;
+  ) +
+  theme(panel.grid.major.y = element_blank())</code></pre>
+<p><img src="Report_files/figure-html/borough-bar-1.png" alt="" width="90%" style="display: block; margin: auto;" /></p>
+<pre class="r"><code>pca = prcomp(cluster_vars)
+var_explained = round(100 * summary(pca)$importance[2, 1:2], 1)
+
+as_tibble(pca$x[, 1:2]) |&gt;
+  mutate(cluster = zip_df$cluster) |&gt;
+  ggplot(aes(x = PC1, y = PC2, color = cluster, fill = cluster)) +
+  stat_ellipse(geom = &quot;polygon&quot;, alpha = 0.12, level = 0.9, color = NA) +
+  geom_point(size = 2.4, alpha = 0.85) +
+  scale_color_manual(values = cluster_colors) +
+  scale_fill_manual(values = cluster_colors) +
+  labs(
+    title = &quot;Each cluster occupies its own region&quot;,
+    subtitle = &quot;ZIP codes projected onto the first two principal components&quot;,
+    x = paste0(&quot;PC1 (&quot;, var_explained[1], &quot;% of variance)&quot;),
+    y = paste0(&quot;PC2 (&quot;, var_explained[2], &quot;% of variance)&quot;),
+    color = &quot;Cluster&quot;, fill = &quot;Cluster&quot;
+  )</code></pre>
+<p><img src="Report_files/figure-html/pca-plot-1.png" alt="" width="90%" style="display: block; margin: auto;" /></p>
+</div>
+<div id="Cluster_Interpretation" class="section level4">
+<h4>Interpretation</h4>
+<p>Hierarchical clustering grouped the 163 ZIP codes into four distinct
+profiles. Cluster 1 (36 ZIPs, mostly in the Bronx and Manhattan) stands
+out for very high housing violations, about 3,700 per 10,000 requests,
+with above average rat reports. Cluster 2 (71 ZIPs) is the typical group
+and sits near the citywide average on every measure. Cluster 3 (29 ZIPs,
+spread across Brooklyn, Manhattan and Queens) is the rat hot spot group,
+with the most rat reports (87.6 per 10,000 requests) and 43.9% of
+inspections finding rat activity. Cluster 4 (27 ZIPs, including all of
+Staten Island and much of eastern Queens) has the most sanitation
+complaints but the fewest rats, with only 6.3% of inspections
+positive.</p>
+<table>
+<colgroup>
+<col width="10%" />
+<col width="6%" />
+<col width="83%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="right">Cluster</th>
+<th align="right">ZIPs</th>
+<th align="left">Character</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">36</td>
+<td align="left">High amounts of housing violations</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">71</td>
+<td align="left">Typical group: lies near the citywide average on every
+measurement</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">29</td>
+<td align="left">The most rat reports and postive rat inspections of the
+clusters</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="right">27</td>
+<td align="left">Most sanitation complaints but fewest rats</td>
+</tr>
+</tbody>
+</table>
+<p>These profiles suggest that sanitation complaints alone do not
+predict rat activity. The ZIPs with the most dumping and missed
+collection complaints actually had the lowest rat burden, possibly
+because these lower density areas report sanitation problems more often.
+In contrast, high rat activity appeared both alongside poor housing
+conditions (Cluster 1) and independently of them (Cluster 3). The PCA
+plot shows that the clusters occupy distinct regions, although Clusters
+1 and 3 overlap somewhat. Because clustering is exploratory, these
+groups describe patterns in the data rather than causal
+relationships.</p>
+</div>
+</div>
+</div>
+<div id="vii.-discussion" class="section level2">
+<h2>VII. Discussion</h2>
 </div>
 
 
