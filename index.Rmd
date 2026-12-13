@@ -6,7 +6,7 @@ output:
     toc_float: true
 ---
 
-# Project Overview
+# Rat Race: An Exploration of NYC's Rodents
 
 We've all seen our fair share of rats running around on the streets and in the subways. We want to explore three questions.
 
