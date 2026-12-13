@@ -29,9 +29,6 @@
        h6 {font-size: 12px;}
        code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
        pre:not([class]) { background-color: white }</style>
-<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
-<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
-<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
@@ -225,69 +222,6 @@ $(document).ready(function () {
 
 
 
-<style type="text/css">
-
-#TOC {
-  margin: 25px 0px 20px 0px;
-}
-@media (max-width: 768px) {
-#TOC {
-  position: relative;
-  width: 100%;
-}
-}
-
-@media print {
-.toc-content {
-  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
-  float: right;
-}
-}
-
-.toc-content {
-  padding-left: 30px;
-  padding-right: 40px;
-}
-
-div.main-container {
-  max-width: 1200px;
-}
-
-div.tocify {
-  width: 20%;
-  max-width: 260px;
-  max-height: 85%;
-}
-
-@media (min-width: 768px) and (max-width: 991px) {
-  div.tocify {
-    width: 25%;
-  }
-}
-
-@media (max-width: 767px) {
-  div.tocify {
-    width: 100%;
-    max-width: none;
-  }
-}
-
-.tocify ul, .tocify li {
-  line-height: 20px;
-}
-
-.tocify-subheader .tocify-item {
-  font-size: 0.90em;
-}
-
-.tocify .list-group-item {
-  border-radius: 0px;
-}
-
-
-</style>
-
-
 
 </head>
 
@@ -295,16 +229,6 @@ div.tocify {
 
 
 <div class="container-fluid main-container">
-
-
-<!-- setup 3col/9col grid for toc_float and main content  -->
-<div class="row">
-<div class="col-xs-12 col-sm-4 col-md-3">
-<div id="TOC" class="tocify">
-</div>
-</div>
-
-<div class="toc-content col-xs-12 col-sm-8 col-md-9">
 
 
 
@@ -399,6 +323,9 @@ div.tocify {
     <li>
       <a href="EDA.html#Inspection_Model">Inspection Model</a>
     </li>
+    <li>
+      <a href="EDA.html#Odds_Ratios">Odds Ratios</a>
+    </li>
   </ul>
 </li>
 <li>
@@ -427,17 +354,102 @@ div.tocify {
 </div>
 
 
-<div id="conclusions" class="section level1">
-<h1>Conclusions</h1>
+<div id="findings" class="section level2">
+<h2>Findings</h2>
+<p>Our project attempted to find a relationship between reported rat
+sightings, housing code violations, and NYC311 service requests. We
+expected there to be a positive association between rat sightings and
+the number of housing code violations and NYC311 service requests. Our
+findings indicate that NYC rat activity in 2025 may have been driven by
+location and time, not housing violations or 311 service requests as
+previously assumed.</p>
+<p><strong>311 Reports of Rats fluctuated with the seasons.</strong></p>
+<p>In both our exploratory data analysis and our formal statistical
+analyses, we found that NYC rat activity increased in the warmer months
+of the year. The proportion of 311 requests that were rat reports peaks
+in the summer months and is consistent in all 5 boroughs of NYC. Paired
+t-test conducted confirms this trend in a subgroup of 183 ZIP codes. The
+mean rate of rat reports in 311 service requests was 67.2 rat reports
+per 10,000 requests in the summer versus 36.1 per 10,000 requests in the
+winter (t = 10.08, df = 182, p &lt; 0.001). This agrees with external
+research conducted on rat populations in urban areas. As small mammals,
+rats are limited by cold temperatures due to their <a
+href="https://pubmed.ncbi.nlm.nih.gov/13906795/">biological need to
+maintain internal body homeostasis</a>. In 2025, a <a
+href="https://www.science.org/doi/10.1126/sciadv.ads6782?referrer=https%3A%2F%2Fwww.google.com%2F">global
+study</a> found that increasing temperatures attributed to climate
+change have been linked to increasing rat populations in 11 cities
+around the world. Thus, it is reasonable to state that our findings
+agree with the known trend of temperature increases and rat
+activity.</p>
+<p><strong>Geographical location influences perceived rat activity more
+than housing complaints</strong></p>
+<p>Odds ratio for housing violations was not significant (OR 1.00, 95%
+CI (1.00, 1.00)). In contrast, Queens had higher odds of positive rodent
+inspections than the Bronx (OR 1.43, 95% CI (1.32, 1.54)) and Staten
+Island had the lowest odds (OR 0.27, 95% CI (0.21, 0.34)). These odds
+ratios suggest that borough location may have more influence on positive
+rat inspections than our expected hypothesis of housing violations. Even
+more so, clustering supports this trend. Cluster 3 (29 ZIPs) had the
+highest burden of rats, with 87.6 rat reports per 10,000 requests and
+43.9% of inspections finding rats without housing violation
+elevations.</p>
+<p><strong>Sanitation complaints do not predict rat
+sightings.</strong></p>
+<p>After performing hierarchical clustering, we found that within
+Cluster 4, ZIP codes with the most sanitation complaints, only 6.3% of
+rodent inspections noted rat activity. This is surprising, since it is
+well known that sanitation issues such as loose trash bags are one of
+the largest food sources for rats in New York city, seen with Mayor
+Mamdani’s push for <a
+href="https://www.nyc.gov/mayors-office/news/2026/10/mayor-mamdani-installs-brooklyn-s-first-residential-empire-bins-s">rat-proof
+waste bins</a>, so our findings do not agree with the general consensus.
+Even more so, even though there is a weak positive relationship between
+the number of non-pest housing violations and 311 rat reports, adjusting
+for the total number of 311 requests weakened the relationship. This
+most likely reflects which areas in NYC report the most sanitation
+problems instead of the actual geographical location of rats in NYC.</p>
+<p><img src="images/mamdani.jpeg" alt="empire bins" width="500" style="display: block; margin: 10px auto;"></p>
 </div>
-<div id="limitations" class="section level1">
-<h1>Limitations</h1>
+<div id="limitations" class="section level2">
+<h2>Limitations</h2>
+<p>Our data only explores rat activity, 311 service requests, and
+housing code violations in 2025. A more in depth analysis of trends over
+multiple years would be much more sufficient in uncovering trends in rat
+activity in New York. Further more, rodent inspections and housing code
+violations are both triggered by housing complaints submitted by
+residents and areas with few inspections were excluded from this
+analysis. Complaints and inspections may be representative of the true
+population of rats in residential units if not everyone reports
+sightings. Our definition of rat sightings relies on sightings reported
+to NYC311. Our analysis may actually reflect how often residents use 311
+instead of actual rodent activity. For a more accurate representaion of
+NYC rat activity, we propose conducting rat activity field work, as in
+the <a
+href="https://www.publichealth.columbia.edu/news/rats-new-york-diseases-they-carry">2014
+Columbia study on diseases that rat’s carry</a>. In addition, all of the
+tests conducted can only establish association, not causation.
+Longitudinal study design must be conducted in order to establish
+causation.</p>
+</div>
+<div id="further-research" class="section level2">
+<h2>Further Research</h2>
+<p>This study should be conducted again with multiple years of data. A
+better of source of rat sightings would be a more adequate
+representation of rodent activity in New York. In align with adjusting
+our data sources, integrating waste bin and trash conditions could be a
+more accurate representation of sanitation conditions than 311 service
+requests. To make our seasonal analysis more robust, weather data over
+2025 in New York city could help to more add more granularity to the
+study of temperature changes and rat activity. Based on our hierarchical
+clustering model, it could be of interest to conduct further analyses to
+uncover which ZIP codes belong to each cluster, if these ZIP codes are
+located within one zone in New York, and tying these trends to
+sociodemographic variables such as income.</p>
 </div>
 
 
 
-</div>
-</div>
 
 </div>
 
@@ -470,35 +482,6 @@ $(document).ready(function () {
 
 <!-- code folding -->
 
-<script>
-$(document).ready(function ()  {
-
-    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
-    $('.unlisted.unnumbered').addClass('toc-ignore')
-
-    // move toc-ignore selectors from section div to header
-    $('div.section.toc-ignore')
-        .removeClass('toc-ignore')
-        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
-
-    // establish options
-    var options = {
-      selectors: "h1,h2,h3",
-      theme: "bootstrap3",
-      context: '.toc-content',
-      hashGenerator: function (text) {
-        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
-      },
-      ignoreSelector: ".toc-ignore",
-      scrollTo: 0
-    };
-    options.showAndHide = true;
-    options.smoothScroll = true;
-
-    // tocify
-    var toc = $("#TOC").tocify(options).data("toc-tocify");
-});
-</script>
 
 <!-- dynamically load mathjax for compatibility with self-contained -->
 <script>

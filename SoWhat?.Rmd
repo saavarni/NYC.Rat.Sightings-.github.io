@@ -1,11 +1,32 @@
 ---
 title: "So What?"
-output: 
-  html_document:
-    toc: true
-    toc_float: true
 ---
 
-# Conclusions
+## Findings
 
-# Limitations
+
+Our project attempted to find a relationship between reported rat sightings, housing code violations, and NYC311 service requests. We expected there to be a positive association between rat sightings and the number of housing code violations and NYC311 service requests. Our findings indicate that NYC rat activity in 2025 may have been driven by location and time, not housing violations or 311 service requests as previously assumed. 
+
+__311 Reports of Rats fluctuated with the seasons.__
+
+
+In both our exploratory data analysis and our formal statistical analyses, we found that NYC rat activity increased in the warmer months of the year. The proportion of 311 requests that were rat reports peaks in the summer months and is consistent in all 5 boroughs of NYC. Paired t-test conducted confirms this trend in a subgroup of 183 ZIP codes. The mean rate of rat reports in 311 service requests was 67.2 rat reports per 10,000 requests in the summer versus 36.1 per 10,000 requests in the winter (t = 10.08, df = 182, p < 0.001). This agrees with external research conducted on rat populations in urban areas. As small mammals, rats are limited by cold temperatures due to their [biological need to maintain internal body homeostasis](https://pubmed.ncbi.nlm.nih.gov/13906795/). In 2025, a [global study](https://www.science.org/doi/10.1126/sciadv.ads6782?referrer=https%3A%2F%2Fwww.google.com%2F) found that increasing temperatures attributed to climate change have been linked to increasing rat populations in 11 cities around the world. Thus, it is reasonable to state that our findings agree with the known trend of temperature increases and rat activity. 
+
+__Geographical location influences perceived rat activity more than housing complaints__
+
+Odds ratio for housing violations was not significant (OR 1.00, 95% CI (1.00, 1.00)). In contrast, Queens had higher odds of positive rodent inspections than the Bronx (OR 1.43, 95% CI (1.32, 1.54)) and Staten Island had the lowest odds (OR 0.27, 95% CI (0.21, 0.34)). These odds ratios suggest that borough location may have more influence on positive rat inspections than our expected hypothesis of housing violations. Even more so, clustering supports this trend. Cluster 3 (29 ZIPs) had the highest burden of rats, with 87.6 rat reports per 10,000 requests and 43.9% of inspections finding rats without housing violation elevations. 
+
+__Sanitation complaints do not predict rat sightings.__
+
+After performing hierarchical clustering, we found that within Cluster 4, ZIP codes with the most sanitation complaints, only 6.3% of rodent inspections noted rat activity. This is surprising, since it is well known that sanitation issues such as loose trash bags are one of the largest food sources for rats in New York city, seen with Mayor Mamdani's push for [rat-proof waste bins](https://www.nyc.gov/mayors-office/news/2026/10/mayor-mamdani-installs-brooklyn-s-first-residential-empire-bins-s), so our findings do not agree with the general consensus. Even more so, even though there is a weak positive relationship between the number of non-pest housing violations and 311 rat reports, adjusting for the total number of 311 requests weakened the relationship.
+This most likely reflects which areas in NYC report the most sanitation problems instead of the actual geographical location of rats in NYC. 
+
+<img src="images/mamdani.jpeg" alt="empire bins" width="500" style="display: block; margin: 10px auto;">
+
+## Limitations
+
+Our data only explores rat activity, 311 service requests, and housing code violations in 2025. A more in depth analysis of trends over multiple years would be much more sufficient in uncovering trends in rat activity in New York. Further more, rodent inspections and housing code violations are both triggered by housing complaints submitted by residents and areas with few inspections were excluded from this analysis. Complaints and inspections may be representative of the true population of rats in residential units if not everyone reports sightings. Our definition of rat sightings relies on sightings reported to NYC311. Our analysis may actually reflect how often residents use 311 instead of actual rodent activity. For a more accurate representaion of NYC rat activity, we propose conducting rat activity field work, as in the [2014 Columbia study on diseases that rat's carry](https://www.publichealth.columbia.edu/news/rats-new-york-diseases-they-carry). In addition, all of the tests conducted can only establish association, not causation. Longitudinal study design must be conducted in order to establish causation.
+
+## Further Research
+
+This study should be conducted again with multiple years of data. A better of source of rat sightings would be a more adequate representation of rodent activity in New York. In align with adjusting our data sources, integrating waste bin and trash conditions could be a more accurate representation of sanitation conditions than 311 service requests. To make our seasonal analysis more robust, weather data over 2025 in New York city could help to more add more granularity to the study of temperature changes and rat activity. Based on our hierarchical clustering model, it could be of interest to conduct further analyses to uncover which ZIP codes belong to each cluster, if these ZIP codes are located within one geographic zone in New York. Tying rat activity trends to sociodemographic variables such as income could also help to explain what structural trends are in place that may explain high rat activity.

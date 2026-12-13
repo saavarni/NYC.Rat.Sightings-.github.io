@@ -53,7 +53,7 @@ theme_set(
 
 <img src="images/rat-pizza.gif" alt="Pizza Rat gif" width="250" style="float: right; margin: 10px 10px 10px 10px;">
 
-Originating in [southeast Asia](https://www.science.org/doi/10.1126/science.adp1166?referrer=https%3A%2F%2Fwww.google.com%2F) millions of years ago, the genus _Rattus_ are human commensals that have conquered our urban landscapes. The Norway rat (_Rattus norvegicus_) was introduced to New York city from Europe in the [18th century](https://www.popsci.com/new-york-city-rats/) on colonial ships. Now, hundreds of years later, they are ubiquitous with an estimated population of [3 million rats](https://www.theguardian.com/us-news/2026/feb/28/new-york-city-rat-population-decline) embedded within the urban fabric of New York, even establishing complex colonies that exhibit granular spatial distributions of [genetic variation](https://www.theguardian.com/us-news/2026/feb/28/new-york-city-rat-population-decline) across Manhattan neighborhoods.
+Originating in [southeast Asia](https://www.science.org/doi/10.1126/science.adp1166?referrer=https%3A%2F%2Fwww.google.com%2F) millions of years ago, the genus _Rattus_ is a human commensal that has conquered our urban landscapes. The Norway rat (_Rattus norvegicus_) was introduced to New York City from Europe in the [18th century](https://www.popsci.com/new-york-city-rats/) on colonial ships. Now, hundreds of years later, they are ubiquitous with an estimated population of [3 million rats](https://www.theguardian.com/us-news/2026/feb/28/new-york-city-rat-population-decline) embedded within the urban fabric of New York, even establishing complex colonies that exhibit granular spatial distributions of [genetic variation](https://www.theguardian.com/us-news/2026/feb/28/new-york-city-rat-population-decline) across Manhattan neighborhoods.
 
 Urban rats are a [serious public health threat](https://www.nyc.gov/site/doh/health/health-topics/rats.page) in New York. Their behaviors of gnawing and burrowing may cause structural damage to buildings and their droppings contaminate food and spread disease. Public health researchers at [Columbia University](https://www.publichealth.columbia.edu/news/rats-new-york-diseases-they-carry) conducted the first study to examine the specific diseases rats in New York may carry. In this field study of 133 Norway rats from 5 different sites, emphasizing rats caught in residential units, researchers identified bacterial pathogens such as _Escherichia coli_ and _Salmonella enterica_, both well known causes of gastrointestinal illness, and other agents such as Seoul Hantavirus infected their cohort population. 
 
@@ -74,31 +74,31 @@ known as the ‘rat czar’. Corradi’s role was to coordinate across city gove
 
 <div style="clear: both;"></div>
 
-As of 2026, Kathleen has [stepped down](https://ny1.com/nyc/all-boroughs/news/2025/09/24/new-york-city-s-first--rat-czar--steps-down) as rat czar, but attempts to mitigate rats in the city have not stopped. Rat's feed on loose trash, such as discarded food scraps and organic waste. In an effort to mitigate their food source, Mayor Zohran Mamdani announced the expansion of rat-proof [Empire](https://www.nyc.gov/mayors-office/news/2026/10/mayor-mamdani-installs-brooklyn-s-first-residential-empire-bins-) trash bins at residential units with more than 30 units, with a goal of completing waist containerization city-wide by 2031. 
+As of 2026, Kathleen [stepped down](https://ny1.com/nyc/all-boroughs/news/2025/09/24/new-york-city-s-first--rat-czar--steps-down) as rat czar, but attempts to mitigate rats in the city have not stopped. Rats feed on loose trash, such as discarded food scraps and organic waste. In an effort to mitigate their food source, Mayor Zohran Mamdani announced the expansion of rat-proof [Empire](https://www.nyc.gov/mayors-office/news/2026/10/mayor-mamdani-installs-brooklyn-s-first-residential-empire-bins-) trash bins at residential building with more than 30 units, with a goal of completing waist containerization city-wide by 2031. 
 
-As residents of New York, our team all have our fair share of rat encounters in the subway, on sidewalks at night, and in city parks. _This project attempts to explore the distribution of the rat population across New York and its relationship to housing maintenance violations and 311 requests._ Housing maintenance violations are enforced by the [Department of Housing Preservation & Development (HPD)](https://www.nyc.gov/site/hpd/services-and-information/code-enforcement.page) on residential buildings across the five boroughs. Residential properties must follow the [code](https://www.nyc.gov/assets/buildings/pdf/HousingMaintenanceCode.pdf) set by the HPD: a list of requirements that includes issues such as adequate hot water, mold, and pests such as rats. Interestingly, housing code violations are not given through routine inspection, but are triggered by NYC311 service requests. These 311 service requests can be submitted by residences of a given property to report issues with the building and request maintenance. Violations are also classed by [severity](https://www.nyc.gov/site/hpd/services-and-information/penalties-and-fees.page). 
+As residents of New York, our team all have our fair share of rat encounters in the subway, on sidewalks at night, and in city parks. _This project attempts to explore the distribution of the rat population across New York and its relationship to housing maintenance violations and 311 requests._ Housing maintenance violations are enforced by the [Department of Housing Preservation & Development (HPD)](https://www.nyc.gov/site/hpd/services-and-information/code-enforcement.page) on residential buildings across the five boroughs. Residential properties must follow the [code](https://www.nyc.gov/assets/buildings/pdf/HousingMaintenanceCode.pdf) set by the HPD: a list of requirements that includes issues such as adequate hot water, mold, and pests such as rats. Interestingly, housing code violations are not given through routine inspection, but are triggered by NYC311 service requests. These 311 service requests can be submitted by residents of a given property to report issues with the building and request maintenance. Violations are also classed by [severity](https://www.nyc.gov/site/hpd/services-and-information/penalties-and-fees.page). 
 
 | Class | Type                  | Example(s)                       |
 |:------|:----------------------|:---------------------------------|
 | A     | Non-Hazardous         | Missing apartment number signage |
 | B     | Hazardous             | Leak in ceiling                  |
-| C     | Immediately Hazardous | Rats, roaches, lead-based paint  |
+| C     | Immediately Hazardous | Rats, lead-based paint  |
 
 <hr>
 
 ## II. Related Work
 
-Not only were we inspired by our personal experiences with rats in New York City, we were also inspired by past conducted research. In 2014, researchers at SUNY Downstate Health Sciences Department of Epidemiology and Biostatistics reported on [rat sightings in New York City and their association with public health disparities](https://pmc.ncbi.nlm.nih.gov/articles/PMC4157232/). Using city-wide records of rat sightings, a hierarchical Bayesian conditional autoregressive Poisson model was utilized to assess the association of rat sightings and neighborhood sociodemographics and urban spatial data. Not only were greater proximity to subway lines and recreational public spaces associated with increased concentration rat sightings, but also the presence of older and vacant households as well as low education within the neighborhood. Akin to this study's synthesis of rat sighting data and housing data, we aim to investigate rats using municipal open data on residences in NYC. Here, we focus on Housing maintenance code violations, government conducted rodent inspections, and the 311 service requests made to the New York city government.
+Not only were we inspired by our personal experiences with rats in New York City, we were also inspired by past conducted research. In 2014, researchers at the Department of Epidemiology and Biostatistics at SUNY Downstate Health Sciences reported on [rat sightings in New York City and their association with public health disparities](https://pmc.ncbi.nlm.nih.gov/articles/PMC4157232/). Using city-wide records of rat sightings, a hierarchical Bayesian conditional autoregressive Poisson model was utilized to assess the association of rat sightings and neighborhood sociodemographics and urban spatial data. Not only were greater proximity to subway lines and recreational public spaces associated with increased concentration of rat sightings, but also the presence of older and vacant households as well as low education within the neighborhood. Akin to this study's synthesis of rat sighting data and housing data, we aim to investigate rats using municipal open data on residences in NYC. Here, we focus on Housing maintenance code violations, government conducted rodent inspections, and the 311 service requests made to the New York city government.
 
 <hr>
 
 ## III. Initial Questions
 
-When we first started this project, intended to answer the following questions: 
+When we first started this project, we intended to answer the following questions: 
 
 1. How are rat sightings distributed across New York? 
 2. How is frequency of housing maintenance code violations associated with rat sightings? 
-3. Over time, how have the number of 311 service requests changed with the number of rat sightings?
+3. Across the months of 2025, how have the number of 311 service requests changed with the number of rat sightings?
 
 <hr>
 
@@ -537,7 +537,7 @@ rats_df |>
   knitr::kable()
 ```
 
-245 borough-zip pairs have recorded visit data in all twelve months of 2025. Many areas have 0 inspections listed.
+245 borough-zip pairs have recorded visit data in all twelve months of 2025. Roughly 30% of areas have 0 inspections listed. We will only include these 245 pairs in our analysis.
 
 Now, in our analysis by borough, we decided to use a rate of _reports per 10,000 requests_ in order to adjust the amount of 311 service requests.
 
@@ -923,3 +923,25 @@ These profiles suggest that sanitation complaints alone do not predict rat activ
 
 
 ## VII. Discussion
+
+Our project attempted to find a relationship between reported rat sightings, housing code violations, and NYC311 service requests. We expected there to be a positive association between rat sightings and the number of housing code violations and NYC311 service requests. Our findings indicate that NYC rat activity in 2025 may have been driven by location and time, not housing violations or 311 service requests as previously assumed. 
+
+__311 Reports of Rats fluctuated with the seasons.__
+
+In both our exploratory data analysis and our formal statistical analyses, we found that NYC rat activity increased in the warmer months of the year. The proportion of 311 requests that were rat reports peaks in the summer months and is consistent in all 5 boroughs of NYC. Paired t-test conducted confirms this trend in a subgroup of 183 ZIP codes. The mean rate of rat reports in 311 service requests was 67.2 rat reports per 10,000 requests in the summer versus 36.1 per 10,000 requests in the winter (t = 10.08, df = 182, p < 0.001). This agrees with external research conducted on rat populations in urban areas. As small mammals, rats are limited by cold temperatures due to their [biological need to maintain internal body homeostasis](https://pubmed.ncbi.nlm.nih.gov/13906795/). In 2025, a [global study](https://www.science.org/doi/10.1126/sciadv.ads6782?referrer=https%3A%2F%2Fwww.google.com%2F) found that increasing temperatures attributed to climate change have been linked to increasing rat populations in 11 cities around the world. Thus, it is reasonable to state that our findings agree with the known trend of temperature increases and rat activity. 
+
+__Geographical location influences perceived rat activity more than housing complaints__
+
+Odds ratio for housing violations was not significant (OR 1.00, 95% CI (1.00, 1.00)). In contrast, Queens had higher odds of positive rodent inspections than the Bronx (OR 1.43, 95% CI (1.32, 1.54)) and Staten Island had the lowest odds (OR 0.27, 95% CI (0.21, 0.34)). These odds ratios suggest that borough location may have more influence on positive rat inspections than our expected hypothesis of housing violations. Even more so, clustering supports this trend. Cluster 3 (29 ZIPs) had the highest burden of rats, with 87.6 rat reports per 10,000 requests and 43.9% of inspections finding rats without housing violation elevations. It is well known that sanitation issues such as loose trash bags are one of the largest food sources for rats in New York city, seen with Mayor Mamdani's push for [rat-proof waste bins](https://www.nyc.gov/mayors-office/news/2026/10/mayor-mamdani-installs-brooklyn-s-first-residential-empire-bins-), so our findings do not agree with the general consensus. 
+
+__Sanitation complaints do not predict rat sightings.__
+
+After performing hierarchical clustering, we found that within Cluster 4, ZIP codes with the most sanitation complaints, only 6.3% of rodent inspections noted rat activity. Even more so, even though there is a weak positive relationship between the number of non-pest housing violations and 311 rat reports, adjusting for the total number of 311 requests weakened the relationship. This most likely reflects which areas in NYC report the most sanitation problems instead of the actual geographical location of rats in NYC. 
+
+__Limitations__
+
+Our data only explores rat activity, 311 service requests, and housing code violations in 2025. A more in depth analysis of trends over multiple years would be much more sufficient in uncovering trends in rat activity in New York. Further more, rodent inspections and housing code violations are both triggered by housing complaints submitted by residents and areas with few inspections were excluded from this analysis. Complaints and inspections may be representative of the true population of rats in residential units if not everyone reports sightings. Our definition of rat sightings relies on sightings reported to NYC311. Our analysis may actually reflect how often residents use 311 instead of actual rodent activity. For a more accurate representaion of NYC rat activity, we propose conducting rat activity field work, as in the [2014 Columbia study on diseases that rat's carry](https://www.publichealth.columbia.edu/news/rats-new-york-diseases-they-carry). In addition, all of the tests conducted can only establish association, not causation. Further sensitive and granular analysis must be conducted in order to establish causation.
+
+__Further Research__ 
+
+This study should be conducted again with multiple years of data. A better of source of rat sightings would be a more adequate representation of rodent activity in New York. In align with adjusting our data sources, integrating waste bin and trash conditions could be a more accurate representation of sanitation conditions than 311 service requests. To make our seasonal analysis more robust, weather data over 2025 in New York city could help to more add more granularity to the study of temperature changes and rat activity. Based on our hierarchical clustering model, it could be of interest to conduct further analyses to uncover which ZIP codes belong to each cluster, if these ZIP codes are located within one geographic zone in New York. Tying rat activity trends to sociodemographic variables such as income could also help to explain what structural trends are in place that may explain high rat activity.
