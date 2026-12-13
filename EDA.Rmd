@@ -55,6 +55,7 @@ rats_df |>
   ) |>
   knitr::kable()
 ```
+
 For each of all twelve months, 245 borough-ZIP pairs have recorded data. We see that many areas have zero inspections
 
 ## By borough {#By_Borough}
@@ -74,6 +75,7 @@ borough_df |>
   arrange(desc(rat_reports)) |>
   knitr::kable(digits = 1)
 ```
+
 In 2025, Brooklyn has the most reports of rats with 7338 and Manhattan was second with 5270. By proportion of 311 requests that were rat-related, Manhattan was the highest with 73.7 rat-related requests per 10,000 compared to 68.4 in Brooklyn.
 
 
@@ -104,6 +106,7 @@ month_df |>
   ) +
   theme(legend.position = "bottom")
 ```
+
 We see that the share of rat reports peaks in the summer months and is the least in the winter. This trend is consistent for all five boroughs.
 
 ## Do ZIPs with more housing violations also report more rats? {#Housing_and_Rats}
@@ -145,6 +148,7 @@ housing_plot_df |>
        x = "Non-pest housing violations in 2025", y = NULL, color = "Borough") +
   theme(legend.position = "bottom")
 ```
+
 It seems that there is a weak positive relationship between the number of non-pest housing violations and the number of rat reports, although adjusting for total number of 311 requests weakens the relationship.
 
 
